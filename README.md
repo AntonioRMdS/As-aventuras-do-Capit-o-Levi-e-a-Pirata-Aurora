@@ -54,9 +54,14 @@ Espalhe pela casa objetos de várias cores: vermelho, laranja, amarelo, verde, a
 - O progresso é salvo sozinho ao fim de cada capítulo. No mapa, o botão **Salvar aventura** salva na hora.
 - Para trocar de celular, use **Código de backup**: gere o código no celular antigo e carregue no novo.
 
-## Contagem regressiva
+## Tempo para encontrar a cor
 
-Na luneta ao vivo, **Capturar!** faz uma contagem (3, 2, 1) antes de tirar a foto, para dar tempo de mirar. Na Área dos pais dá para escolher 3, 5 ou 10 segundos, ou desligar. Tocar em **Cancelar** interrompe a contagem.
+Cada busca pela casa tem **20 segundos**. A criança precisa achar a cor pedida e tirar a foto antes do tempo acabar.
+
+- Se a foto não tiver a cor certa, o tempo continua correndo e dá para tentar outra foto.
+- Nos últimos 5 segundos, o relógio fica vermelho e os números aparecem grandes na tela.
+- Se o tempo acabar, o desafio falha e é preciso tentar de novo.
+- Na **Área dos pais** dá para mudar para 30, 45 ou 60 segundos, ou jogar sem limite.
 
 ## Privacidade
 

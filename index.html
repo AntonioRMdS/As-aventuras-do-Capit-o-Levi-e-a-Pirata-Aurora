@@ -186,6 +186,12 @@ button,input,select,textarea{font:inherit}
 .meter{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(6,31,39,.85);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
 .meter .bar{height:16px;border-radius:99px;background:#123c47;overflow:hidden}
 .meter .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4cc3e0,var(--gold),var(--red));transition:width .2s}
+.timer{display:flex;align-items:center;gap:10px;background:#123f4b;border-radius:16px;padding:8px 14px;color:var(--sand)}
+.timer[hidden]{display:none}
+.timer b{font-family:"Pirata One",serif;font-weight:400;font-size:36px;line-height:1;min-width:44px;text-align:center}
+.timer .tbar{flex:1;height:14px;border-radius:99px;background:#0b2d37;overflow:hidden}
+.timer .tbar i{display:block;height:100%;width:100%;border-radius:inherit;background:var(--gold);transition:width .2s linear}
+.timer.low{color:#ff8a7a}.timer.low b{animation:pulse .5s infinite}.timer.low .tbar i{background:var(--red)}
 .cd{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-family:"Pirata One",serif;font-size:min(46vw,200px);color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.45),0 0 30px rgba(0,0,0,.4);z-index:3}
 .cd[hidden]{display:none}
 .cd span{animation:popIn .5s ease-out}
@@ -197,6 +203,7 @@ button,input,select,textarea{font:inherit}
 <section id="mission" class="screen">
   <div class="wrap">
     <div class="mhead"><span class="chip" id="mChip"></span><div style="flex:1"><h2 id="mTitle"></h2><p id="mSub"></p></div><button class="speak" data-say="mission" aria-label="Ouvir a missão"></button></div>
+    <div class="timer" id="timer" hidden aria-live="off"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="timerN">20</b><div class="tbar"><i id="timerBar"></i></div></div>
     <div class="scope">
       <video id="video" playsinline muted hidden></video>
       <div class="ring" id="ring" hidden></div>
@@ -283,7 +290,7 @@ button,input,select,textarea{font:inherit}
 .backup{background:#123f4b;border-radius:18px;padding:12px 16px;color:#eaf6f8}
 .backup summary{cursor:pointer;font-weight:900;min-height:32px}
 .backup textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid #2a7787;padding:10px;font:600 14px/1.4 ui-monospace,monospace;background:#0b2d37;color:#eaf6f8;margin:8px 0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:var(--gold);color:var(--ink);font-weight:900;padding:12px 22px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .3s;z-index:9}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(220%);background:var(--gold);color:var(--ink);font-weight:900;padding:12px 22px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .3s;z-index:9}
 .toast.on{transform:translateX(-50%) translateY(0)}
 </style>
 <section id="saves" class="screen">
@@ -337,8 +344,8 @@ button,input,select,textarea{font:inherit}
       <div class="field"><label for="clueIn">Pista do tesouro de verdade</label><textarea id="clueIn" maxlength="200" placeholder="Ex.: Olhe atrás da cortina da sala!"></textarea></div>
       <div class="field"><label for="diff">Dificuldade da busca por cores</label>
         <select id="diff"><option value="0.06">Bem fácil (2 a 4 anos)</option><option value="0.12">Normal (5 a 7 anos)</option><option value="0.22">Desafio (8+ anos)</option></select></div>
-      <div class="field"><label for="cdSel">Contagem regressiva antes da foto</label>
-        <select id="cdSel"><option value="0">Desligada</option><option value="3">3 segundos</option><option value="5">5 segundos</option><option value="10">10 segundos</option></select></div>
+      <div class="field"><label for="tlSel">Tempo para encontrar a cor e tirar a foto</label>
+        <select id="tlSel"><option value="20">20 segundos</option><option value="30">30 segundos</option><option value="45">45 segundos</option><option value="60">60 segundos</option><option value="0">Sem limite de tempo</option></select></div>
       <div class="tips" id="voiceBox">
         <h3>Vozes das crianças</h3>
         <p style="margin:0 0 6px">Levi usa uma voz masculina e Aurora uma feminina, as duas mais agudas para soarem como crianças. Toque em "Ouvir" para comparar antes de salvar.</p>
@@ -647,7 +654,7 @@ const setAdv=id=>{ADVID=ADV[id]?id:'vent';CH=ADV[ADVID].ch;ENDING=ADV[ADVID].end
 const syncAdv=()=>setAdv(S.run?.adv||'vent');
 
 /* ---------- estado ---------- */
-let S={run:null,slots:[null,null,null],active:-1,clue:'',diff:0.06,voice:true,cd:3,adv:'vent'};
+let S={run:null,slots:[null,null,null],active:-1,clue:'',diff:0.06,voice:true,tl:20,adv:'vent'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('levi-aurora')||'{}'))}catch(e){}
 if(S.leviVoice&&!S.kv)S.kv={levi:{v:S.leviVoice,p:S.leviPitch||1.5}};
 delete S.done;
@@ -988,7 +995,7 @@ async function startCam(){
     const v=$('video');v.srcObject=stream;await v.play();camOK=true;return true;
   }catch(e){camOK=false;return false}
 }
-function stopCam(){typeof cdStop==='function'&&cdT&&cdStop();clearInterval(loopT);loopT=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function stopCam(){if(typeof timerStop==='function')timerStop();clearInterval(loopT);loopT=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 const heat=p=>p>=1?'PEGANDO FOGO! Capture agora!':p>.66?'Quente, quente!':p>.33?'Morno... chegue mais perto':'Gelado... procure!';
 
 /* ---------- busca pela casa (capítulo ou evento) ---------- */
@@ -1008,7 +1015,7 @@ function runPostTap(c){
   runTap({...c.post,n:S.run.tapN[c.id]},()=>{coins(1);runLines(c.post.done,chapterEnd)});
 }
 async function openHunt(h){
-  HUNT=h;CUR_COL=h.col;const c=COL[h.col],my=h;
+  HUNT=h;CUR_COL=h.col;const c=COL[h.col],my=h;timerStop();$('timer').hidden=!(+(S.tl??20));$('timerN').textContent=+(S.tl??20);$('timerBar').style.width='100%';
   $('mChip').style.background=c.hex;$('mTitle').textContent=`Encontre algo ${h.col}!`;$('mSub').textContent=h.ask;
   voiceTexts.mission={text:h.ask,who:'narr'};
   show('mission');
@@ -1021,30 +1028,56 @@ async function openHunt(h){
   if(live){
     $('video').hidden=false;$('ring').hidden=false;$('meter').hidden=false;$('noCam').hidden=true;$('shoot').textContent='Capturar!';
     const v=$('video');
-    loopT=setInterval(()=>{if(!v.videoWidth)return;const r=analyze(v,v.videoWidth,v.videoHeight,c.test,.62);const p=Math.min(1,r.frac/S.diff);$('meterBar').style.width=(p*100)+'%';$('meterTxt').textContent=heat(p)},220);
+    loopT=setInterval(()=>{if(!v.videoWidth||Date.now()<msgUntil)return;const r=analyze(v,v.videoWidth,v.videoHeight,c.test,.62);const p=Math.min(1,r.frac/S.diff);$('meterBar').style.width=(p*100)+'%';$('meterTxt').textContent=heat(p)},220);
   }else{
     $('video').hidden=true;$('ring').hidden=true;$('meter').hidden=true;$('noCam').hidden=false;
     $('noCamTxt').textContent=`Toque no botão, aponte para algo ${h.col} e tire a foto!`;
   }
+  timerStart();
 }
+let msgUntil=0;
 $('mBack').onclick=()=>{stopCam();const h=HUNT;h&&h.onGiveUp?h.onGiveUp():(renderMap(),show('map'))};
-let cdT=null;
-const cdStop=()=>{clearTimeout(cdT);cdT=null;$('cd').hidden=true;$('cd').className='cd';$('shoot').textContent='Capturar!'};
+/* tempo para achar a cor: acabou o tempo, falhou o desafio */
+let tDead=0,tInt=null,tTotal=20,tLast=-1;
+const timerOn=()=>!!tInt;
+function timerStop(){clearInterval(tInt);tInt=null;$('cd').hidden=true;$('timer').classList.remove('low')}
+function timerStart(){
+  timerStop();tTotal=+(S.tl??20);
+  if(!tTotal){$('timer').hidden=true;return}
+  tDead=Date.now()+tTotal*1000;tLast=-1;$('timer').hidden=false;tone(523,0,.12);tone(784,.12,.18);
+  const tick=()=>{
+    const left=Math.max(0,(tDead-Date.now())/1000),n=Math.ceil(left);
+    $('timerN').textContent=n;$('timerBar').style.width=(left/tTotal*100)+'%';
+    $('timer').classList.toggle('low',n<=5);
+    if(n!==tLast&&n<=5&&n>0){tone(n<=2?880:660,0,.1,'triangle',.18);if(camOK&&stream){$('cd').hidden=false;$('cd').className='cd';$('cd').innerHTML=`<span>${n}</span>`}}
+    tLast=n;
+    if(left<=0)timeUp();
+  };
+  tick();tInt=setInterval(tick,200);
+}
+function timeUp(){
+  timerStop();stopCam();lastOk=false;const h=HUNT;
+  const cv=$('cv');cv.width=600;cv.height=450;const g=cv.getContext('2d');
+  g.fillStyle='#0b2d37';g.fillRect(0,0,600,450);g.fillStyle=COL[h.col].hex;g.beginPath();g.arc(300,225,110,0,7);g.fill();
+  g.fillStyle='#fbf1dc';g.font='bold 120px Georgia, serif';g.textAlign='center';g.textBaseline='middle';g.fillText('0',300,230);
+  $('photoBox').querySelectorAll('.sticker,.halo,.face,.banner').forEach(n=>n.remove());
+  $('photoBox').insertAdjacentHTML('beforeend',`<img class="face r" src="${FACE('levi-think')}" alt="">`);
+  sfx.miss();
+  $('rTitle').textContent='O tempo acabou!';
+  $('verdict').innerHTML=`Não deu tempo de achar algo <strong>${esc(h.col)}</strong>. Vamos tentar de novo? Desta vez, procurem mais rápido!`;
+  voiceTexts.result={text:`O tempo acabou! Não deu tempo de achar algo ${h.col}. Vamos tentar de novo!`,who:'levi'};
+  $('rNext').textContent=h.piece?'Voltar ao mapa':(h.fleeBtn||'Desviar');$('rRetry').hidden=false;$('rRetry').textContent='Tentar de novo';$('rRetry').className='btn';$('rNext').className='btn alt';$('rRetry').parentNode.prepend($('rRetry'));
+  show('result');say(voiceTexts.result.text,document.querySelector('#result .speak'),'levi');
+}
 $('shoot').onclick=()=>{
   sfx.tap();
   if(!(stream&&camOK))return $('photo').click();
-  if(cdT){cdStop();return}                       // tocar de novo cancela
-  const snap=()=>{const v=$('video');if(!v.videoWidth)return cdStop();$('cd').innerHTML='';$('cd').className='cd flash';tone(1800,0,.05,'square',.12);tone(900,.05,.08,'square',.1);
-    setTimeout(()=>{cdStop();finish(v,v.videoWidth,v.videoHeight,.62)},120)};
-  let n=+(S.cd??3);if(!n)return snap();
-  $('shoot').textContent='Cancelar';$('cd').hidden=false;
-  const tick=()=>{if(!$('mission').classList.contains('on'))return cdStop();
-    if(n===0){cdT=null;return snap()}
-    $('cd').innerHTML=`<span>${n}</span>`;tone(n<=1?880:660,0,.12,'triangle',.2);n--;cdT=setTimeout(tick,1000)};
-  tick();
+  const v=$('video');if(!v.videoWidth)return;
+  $('cd').hidden=false;$('cd').innerHTML='';$('cd').className='cd flash';tone(1800,0,.05,'square',.12);tone(900,.05,.08,'square',.1);
+  setTimeout(()=>{$('cd').hidden=true;$('cd').className='cd';finish(v,v.videoWidth,v.videoHeight,.62)},120);
 };
 $('photo').onchange=e=>{
-  const f=e.target.files?.[0];e.target.value='';if(!f)return;
+  const f=e.target.files?.[0];e.target.value='';if(!f||!$('mission').classList.contains('on'))return;
   const img=new Image();img.onload=()=>{finish(img,img.naturalWidth,img.naturalHeight,.8);URL.revokeObjectURL(img.src)};img.onerror=()=>{$('noCamTxt').textContent='Não consegui abrir essa foto. Tente de novo!'};img.src=URL.createObjectURL(f);
 };
 
@@ -1052,6 +1085,11 @@ $('photo').onchange=e=>{
 let lastOk=false;
 function finish(src,sw,sh,region){
   const h=HUNT,c=COL[h.col],r=analyze(src,sw,sh,c.test,region),ok=r.frac>=S.diff;lastOk=ok;
+  if(!ok&&timerOn()){                       // errou a cor, mas ainda tem tempo: continua procurando
+    sfx.miss();const t=`Isso não é ${h.col}! Continue procurando!`;
+    if(camOK&&stream){$('meterTxt').textContent=t;$('meterBar').style.width='0%';msgUntil=Date.now()+1600}else $('noCamTxt').textContent=t+' Toque no botão e tire outra foto.';
+    say(t,null,'levi');return;
+  }
   stopCam();
   const cv=$('cv'),sc=Math.min(1,900/Math.max(sw,sh));
   cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);const g2=cv.getContext('2d');g2.drawImage(src,0,0,cv.width,cv.height);
@@ -1079,7 +1117,7 @@ function finish(src,sw,sh,region){
   show('result');
   say(voiceTexts.result.text,document.querySelector('#result .speak'),voiceTexts.result.who);
 }
-$('rRetry').onclick=()=>{sfx.tap();openHunt(HUNT)};
+$('rRetry').onclick=()=>{sfx.tap();$('rRetry').className='btn alt';$('rNext').className='btn';$('rNext').parentNode.prepend($('rNext'));openHunt(HUNT)};
 $('rNext').onclick=()=>{sfx.tap();if(lastOk)HUNT.onWin();else HUNT.onGiveUp()};
 
 function chapterEnd(){
@@ -1174,10 +1212,10 @@ $('openParent').onclick=()=>{$('gateBox').hidden=false;$('parentBox').hidden=tru
 $('parentBack').onclick=()=>{syncHome();show('home')};
 let holdT=null,holdStart=0;
 const holdEnd=()=>{cancelAnimationFrame(holdT);$('holdBar').style.width='0'};
-$('holdBtn').addEventListener('pointerdown',e=>{e.preventDefault();holdStart=performance.now();const step=()=>{const p=(performance.now()-holdStart)/2000;$('holdBar').style.width=Math.min(100,p*100)+'%';if(p>=1){holdEnd();$('gateBox').hidden=true;$('parentBox').hidden=false;$('clueIn').value=S.clue||'';$('diff').value=String(S.diff);if($('diff').selectedIndex<0)$('diff').value='0.06';$('cdSel').value=String(S.cd??3);if($('cdSel').selectedIndex<0)$('cdSel').value='3';fillVoiceSelect();return}holdT=requestAnimationFrame(step)};holdT=requestAnimationFrame(step)});
+$('holdBtn').addEventListener('pointerdown',e=>{e.preventDefault();holdStart=performance.now();const step=()=>{const p=(performance.now()-holdStart)/2000;$('holdBar').style.width=Math.min(100,p*100)+'%';if(p>=1){holdEnd();$('gateBox').hidden=true;$('parentBox').hidden=false;$('clueIn').value=S.clue||'';$('diff').value=String(S.diff);if($('diff').selectedIndex<0)$('diff').value='0.06';$('tlSel').value=String(S.tl??20);if($('tlSel').selectedIndex<0)$('tlSel').value='20';fillVoiceSelect();return}holdT=requestAnimationFrame(step)};holdT=requestAnimationFrame(step)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('holdBtn').addEventListener(ev,holdEnd));
 $('holdBtn').addEventListener('contextmenu',e=>e.preventDefault());
-$('saveParent').onclick=()=>{S.kv=readKidVoices();S.clue=$('clueIn').value.trim().slice(0,200);S.diff=parseFloat($('diff').value)||.06;S.cd=+$('cdSel').value;save();sfx.tap();syncHome();show('home')};
+$('saveParent').onclick=()=>{S.kv=readKidVoices();S.clue=$('clueIn').value.trim().slice(0,200);S.diff=parseFloat($('diff').value)||.06;S.tl=+$('tlSel').value;save();sfx.tap();syncHome();show('home')};
 let delAll=0;$('resetAll').onclick=()=>{if(!delAll){delAll=1;$('resetAll').textContent='Toque de novo para apagar tudo';setTimeout(()=>{delAll=0;$('resetAll').textContent='Apagar todas as aventuras'},3000);return}delAll=0;S.slots=[null,null,null];S.active=-1;S.run=null;save();$('resetAll').textContent='Aventuras apagadas';setTimeout(()=>$('resetAll').textContent='Apagar todas as aventuras',1800)};
 syncHome();
 }
