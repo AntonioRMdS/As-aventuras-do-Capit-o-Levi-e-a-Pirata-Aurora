@@ -2,7 +2,14 @@
 
 ### A Busca pelo Ventilador Dourado dos Sete Mares
 
-Aventura pirata para crianças que usa a câmera do celular. Levi e Aurora procuram pela casa objetos de cores sorteadas, respondem enigmas, enfrentam o polvo, os macacos, o tubarão e o dragão e, no fim, encontram o Ventilador Dourado. Cada viagem sorteia cores, desafios e surpresas diferentes.
+Aventura pirata para crianças que usa a câmera do celular. Levi e Aurora procuram pela casa objetos de cores sorteadas, respondem enigmas e enfrentam desafios em duas histórias. Cada viagem sorteia cores, desafios e surpresas diferentes.
+
+**Aventuras**
+
+1. **A Busca pelo Ventilador Dourado dos Sete Mares**: o polvo gigante, os Macacos Piratas, o tubarão de três cabeças e o dragão Guardião dos Ventos.
+2. **O Mistério da Ilha dos Dinossauros**: um mapa que cai do céu, o Braquiossauro, o bebê T-Rex que perdeu o ovo, o Guardião Dourado e o Diamante do Poder.
+
+A aventura é escolhida na capa. Cada baú de salvamento guarda em qual aventura e em qual capítulo o jogador parou.
 
 ---
 

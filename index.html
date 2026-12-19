@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Capitão Levi e a Pirata Aurora</title>
-<meta name="claude:search" content="Aventura pirata interativa para crianças em capítulos: o Capitão Levi e a Pirata Aurora buscam o Ventilador Dourado dos Sete Mares, enfrentando um polvo gigante, macacos piratas, um tubarão de três cabeças e um dragão azul. A criança usa a câmera do celular para achar objetos coloridos pela casa, responde enigmas com figuras e vê figurinhas de realidade aumentada sobre a foto. Tela de mar azul-petróleo, mapa de ilhas e narração em voz.">
+<meta name="claude:search" content="Aventura pirata interativa para crianças em capítulos, com duas histórias: a busca do Capitão Levi e da Pirata Aurora pelo Ventilador Dourado dos Sete Mares e o mistério da Ilha dos Dinossauros, com um bebê T-Rex, um guardião dourado e o Diamante do Poder. A criança usa a câmera do celular para achar objetos coloridos pela casa, responde enigmas com figuras e vê figurinhas de realidade aumentada sobre a foto. Tela de mar azul-petróleo, mapa de ilhas e narração em voz.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d4f5f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,6 +61,12 @@ button,input,select,textarea{font:inherit}
 .cover .fan .blades{transform-origin:50px 42px;animation:spin 3s linear infinite}
 #home h1{font-size:clamp(40px,10.5vw,56px);text-align:center;color:var(--sand);text-shadow:0 4px 0 #062229}
 #home .sub{text-align:center;margin:-8px 0 0;color:var(--gold);font-weight:900;font-size:19px}
+.advs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.advc{background:rgba(8,47,58,.55);border:3px solid rgba(244,226,189,.25);border-radius:20px;padding:10px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-weight:900;font-size:15px;line-height:1.2;text-align:center}
+.advc svg{width:96px;height:72px}
+.advc small{color:var(--gold);font-size:13px}
+.advc.on{border-color:var(--gold);background:rgba(8,47,58,.92);box-shadow:0 0 0 3px rgba(246,184,24,.25)}
+.advc:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .toggle{display:flex;align-items:center;gap:10px;justify-content:center;color:#cfe7ea;font-size:16px}
 .toggle input{width:26px;height:26px;accent-color:var(--gold)}
 </style>
@@ -72,7 +78,8 @@ button,input,select,textarea{font:inherit}
       <img src="img/aurora-full.webp" alt="Pirata Aurora">
     </div>
     <h1>Capitão Levi e a Pirata Aurora</h1>
-    <p class="sub">A Busca pelo Ventilador Dourado dos Sete Mares</p>
+    <p class="sub" id="advSub">A Busca pelo Ventilador Dourado dos Sete Mares</p>
+    <div class="advs" id="advs" role="group" aria-label="Escolha a aventura"></div>
     <div class="row"><button class="btn" id="start">Começar a aventura</button><button class="btn alt" id="cont" hidden>Continuar viagem</button></div>
     <div class="row" style="margin-top:-6px"><button class="link" id="openSaves">Aventuras salvas</button></div>
     <p class="sub" id="runInfo" style="margin:0;color:#cfe7ea;font-size:16px;font-weight:800">Cada viagem tem desafios diferentes!</p>
@@ -129,6 +136,7 @@ button,input,select,textarea{font:inherit}
 <style>
 #map{background:var(--sea)}
 .board{position:relative;width:100%;aspect-ratio:3/4;border-radius:28px;overflow:hidden;background:#127085;box-shadow:inset 0 0 0 6px #0a5565}
+.board.dino{background:#2f7d5a;box-shadow:inset 0 0 0 6px #1f5e43}
 .board svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .isl{position:absolute;transform:translate(-50%,-50%);width:28%;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center}
 .isl .blob{width:100%;aspect-ratio:1.2;border-radius:50% 46% 52% 44%;background:var(--sand);box-shadow:0 0 0 5px #e9cf98,0 8px 0 #0a5565;display:grid;place-items:center;position:relative}
@@ -146,8 +154,8 @@ button,input,select,textarea{font:inherit}
 </style>
 <section id="map" class="screen">
   <div class="wrap">
-    <div class="head"><h2>Mapa dos Sete Mares</h2><button class="speak" data-say="map" aria-label="Ouvir instrução"></button></div>
-    <div class="board">
+    <div class="head"><h2 id="mapTitle">Mapa dos Sete Mares</h2><button class="speak" data-say="map" aria-label="Ouvir instrução"></button></div>
+    <div class="board" id="board">
       <svg class="bg" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
         <g fill="none" stroke="#2a95a8" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M20 120 q10 -8 20 0 t20 0"/><path d="M230 20 q10 -8 20 0 t20 0"/><path d="M200 250 q10 -8 20 0 t20 0"/><path d="M20 330 q10 -8 20 0 t20 0"/></g>
         <path d="M70 55 C150 40 230 60 225 115 S90 140 80 195 S210 220 220 270 S110 300 105 335 S180 380 235 375" fill="none" stroke="#f4e2bd" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
@@ -242,23 +250,17 @@ button,input,select,textarea{font:inherit}
 <section id="final" class="screen">
   <div class="bubbles" id="bubbles" aria-hidden="true"></div>
   <div class="wrap" style="position:relative">
-    <div class="head"><h2>Os maiores piratas do mundo!</h2><button class="speak" data-say="final" aria-label="Ouvir"></button></div>
-    <svg class="bigfan" viewBox="0 0 200 200" aria-label="O Ventilador Dourado girando">
-      <circle cx="100" cy="84" r="92" fill="#f6b818" opacity=".18"/>
-      <rect x="88" y="130" width="24" height="44" rx="6" fill="#c98a07"/><ellipse cx="100" cy="180" rx="54" ry="13" fill="#c98a07"/><ellipse cx="100" cy="176" rx="54" ry="13" fill="#f6b818"/>
-      <circle cx="100" cy="84" r="72" fill="#fff6d0" stroke="#f6b818" stroke-width="8"/>
-      <g class="blades" fill="#f6b818" stroke="#c98a07" stroke-width="2"><path d="M100 84 L92 22 Q100 14 108 22Z"/><path d="M100 84 L158 62 Q164 70 158 76Z"/><path d="M100 84 L138 136 Q132 142 124 138Z"/><path d="M100 84 L62 138 Q54 136 54 128Z"/><path d="M100 84 L42 64 Q42 56 50 54Z"/></g>
-      <circle cx="100" cy="84" r="13" fill="#c98a07"/><path d="M100 76 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1Z" fill="#fff6d0"/>
-    </svg>
+    <div class="head"><h2 id="finalTitle">Os maiores piratas do mundo!</h2><button class="speak" data-say="final" aria-label="Ouvir"></button></div>
+    <div id="bigArt"></div>
     <div class="heroes">
-      <figure><img src="img/levi-full.webp" alt="Capitão Levi"><figcaption>Ganhou a coroa de capitão lendário</figcaption></figure>
-      <figure><img src="img/aurora-full.webp" alt="Pirata Aurora"><figcaption>Ganhou a espada mágica de bolhas</figcaption></figure>
+      <figure><img src="img/levi-full.webp" alt="Capitão Levi"><figcaption id="cap1"></figcaption></figure>
+      <figure><img src="img/aurora-full.webp" alt="Pirata Aurora"><figcaption id="cap2"></figcaption></figure>
     </div>
     <div id="fLine"></div>
     <div class="row"><button class="btn gold" id="fNext">Próximo</button></div>
     <div class="cert" id="cert" hidden>
-      <h2>Guardiões do Ventilador Dourado</h2>
-      <p style="margin:6px 0 0">Capitão Levi e Pirata Aurora provaram que o maior tesouro de um pirata é ter alguém especial para dividir as aventuras.</p>
+      <h2 id="certTitle"></h2>
+      <p style="margin:6px 0 0" id="certTxt"></p>
       <p id="runSum" style="margin:10px 0 0;font-weight:900;color:#8a5a07"></p>
       <p class="clue" id="clue"></p>
     </div>
@@ -287,7 +289,7 @@ button,input,select,textarea{font:inherit}
 <section id="saves" class="screen">
   <div class="wrap">
     <div class="head"><h2>Aventuras salvas</h2></div>
-    <p class="hint" style="text-align:left">Escolha um baú para guardar a aventura. O progresso também é salvo sozinho ao fim de cada capítulo.</p>
+    <p class="hint" id="savesHint" style="text-align:left"></p>
     <div id="slotList" style="display:flex;flex-direction:column;gap:14px"></div>
     <details class="backup">
       <summary>Código de backup (para trocar de celular)</summary>
@@ -429,7 +431,7 @@ const LABEL={ventilador:'Ventilador',peixe:'Peixe',chave:'Chave',banana:'Banana'
 
 /* ---------- capítulos ({cor}, {COR} e {como} mudam a cada viagem) ---------- */
 const L=(who,text,face)=>({who,text,face});
-const CH=[
+const CH1=[
 {id:'barco',island:'Barco do Trovão',title:'O mapa antigo',bg:'',art:'ship',badges:['levi-happy','aurora-feliz'],item:'vela',
  intro:[
   L('narr','Era uma vez, num oceano muito distante, onde os peixes brilhavam como estrelas, dois piratas muito corajosos.'),
@@ -498,7 +500,7 @@ const CH=[
  after:[L('narr','Uma luz dourada iluminou a caverna, e o ventilador começou a girar sozinho! FUUUUUUUUUU!'),L('narr','Um vento mágico levantou Levi e Aurora no ar e os colocou delicadamente no chão.'),L('dragao','A partir de hoje, vocês serão conhecidos como os Guardiões do Ventilador Dourado!')],
  win:'O dragão viu a cor certa, e o vento mágico começou a soprar!',winFaces:['levi-cheer','aurora-rindo']}
 ];
-const ENDING=[
+const ENDING1=[
  L('narr','Com o Ventilador Dourado a bordo, Levi e Aurora voltaram para casa. Agora, sempre que fazia calor, uma brisa fresquinha alcançava todo o oceano!'),
  L('narr','O Capitão Levi ganhou uma coroa de capitão lendário. A Pirata Aurora ganhou uma espada mágica que solta bolhas de sabão!'),
  L('levi','Aurora, qual será nossa próxima aventura?','levi-happy'),
@@ -507,8 +509,145 @@ const ENDING=[
  L('narr','Enquanto existir coragem, amizade e imaginação, sempre haverá um novo tesouro esperando para ser encontrado!')
 ];
 
+/* ================= AVENTURA 2: O MISTÉRIO DA ILHA DOS DINOSSAUROS ================= */
+Object.assign(ART,{
+braquio:`<svg class="art" viewBox="0 0 240 190"><path d="M0 170 H240 V190 H0Z" fill="#d9b872"/><path d="M64 128 Q30 140 16 120" stroke="#6dbb5a" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M158 120 Q190 70 188 28" stroke="#6dbb5a" stroke-width="24" fill="none" stroke-linecap="round"/><ellipse cx="120" cy="130" rx="62" ry="36" fill="#6dbb5a" stroke="#3f7f33" stroke-width="4"/><ellipse cx="198" cy="24" rx="24" ry="15" fill="#6dbb5a" stroke="#3f7f33" stroke-width="4"/><circle cx="204" cy="19" r="4.5" fill="#2a1a0e"/><path d="M206 30 q8 4 14 0" stroke="#2a1a0e" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="84" y="150" width="18" height="26" rx="6" fill="#5aa64a"/><rect x="138" y="150" width="18" height="26" rx="6" fill="#5aa64a"/><g fill="#8fd47c"><circle cx="110" cy="118" r="7"/><circle cx="132" cy="112" r="5"/><circle cx="96" cy="132" r="4"/></g></svg>`,
+trex:`<svg class="art" viewBox="0 0 240 190"><path d="M0 170 H240 V190 H0Z" fill="#d9b872"/><path d="M74 132 Q30 142 18 112 Q50 122 82 114Z" fill="#f08a3c" stroke="#b5561a" stroke-width="3"/><ellipse cx="110" cy="122" rx="42" ry="38" fill="#f08a3c" stroke="#b5561a" stroke-width="4"/><ellipse cx="118" cy="132" rx="24" ry="22" fill="#ffd2a6"/><rect x="90" y="152" width="16" height="22" rx="5" fill="#e07a2c"/><rect x="120" y="152" width="16" height="22" rx="5" fill="#e07a2c"/><path d="M134 112 l12 6 M134 124 l12 2" stroke="#b5561a" stroke-width="5" stroke-linecap="round"/><circle cx="152" cy="70" r="40" fill="#f08a3c" stroke="#b5561a" stroke-width="4"/><circle cx="162" cy="60" r="11" fill="#fff"/><circle cx="164" cy="62" r="5.5" fill="#2a1a0e"/><path d="M168 92 Q178 84 190 92" stroke="#2a1a0e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M160 74 q-2 14 -6 20" stroke="#4cc3e0" stroke-width="5" stroke-linecap="round"/><circle cx="153" cy="100" r="4" fill="#4cc3e0"/></svg>`,
+floresta:`<svg class="art" viewBox="0 0 240 190"><g fill="#2f9e55"><circle cx="30" cy="60" r="30"/><circle cx="210" cy="50" r="34"/></g><rect x="24" y="80" width="12" height="90" fill="#8a5a2b"/><rect x="204" y="76" width="12" height="94" fill="#8a5a2b"/><path d="M0 170 H240 V190 H0Z" fill="#6b8f3a"/><path d="M176 128 Q200 130 212 118" stroke="#7f9ad1" stroke-width="12" stroke-linecap="round" fill="none"/><ellipse cx="124" cy="132" rx="54" ry="32" fill="#7f9ad1" stroke="#4a5f96" stroke-width="4"/><path d="M76 112 Q60 80 90 76 Q100 96 96 120Z" fill="#a9bde6" stroke="#4a5f96" stroke-width="4"/><ellipse cx="74" cy="128" rx="24" ry="20" fill="#7f9ad1" stroke="#4a5f96" stroke-width="4"/><path d="M64 112 L50 92 L70 106Z M84 110 L82 88 L92 108Z M56 134 L36 136 L56 142Z" fill="#fff6d0" stroke="#4a5f96" stroke-width="2"/><circle cx="70" cy="122" r="4" fill="#2a1a0e"/><rect x="100" y="156" width="14" height="18" rx="5" fill="#6d88c2"/><rect x="140" y="156" width="14" height="18" rx="5" fill="#6d88c2"/></svg>`,
+guardiao:`<svg class="art" viewBox="0 0 240 190"><circle cx="120" cy="90" r="80" fill="#f6b818" opacity=".2"/><path d="M60 140 Q20 150 14 120 Q40 130 70 124Z" fill="#f6b818" stroke="#c98a07" stroke-width="3"/><path d="M110 100 Q118 56 150 46" stroke="#f6b818" stroke-width="30" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="128" rx="46" ry="40" fill="#f6b818" stroke="#c98a07" stroke-width="4"/><ellipse cx="108" cy="138" rx="26" ry="24" fill="#fff0b0"/><ellipse cx="160" cy="44" rx="36" ry="26" fill="#f6b818" stroke="#c98a07" stroke-width="4"/><circle cx="166" cy="36" r="8" fill="#fff"/><circle cx="168" cy="37" r="4" fill="#2a1a0e"/><path d="M170 56 h24 M177 56 v6 M185 56 v6" stroke="#2a1a0e" stroke-width="3"/><path d="M140 22 l6 -12 6 12 6 -12 6 12" fill="none" stroke="#c98a07" stroke-width="4" stroke-linejoin="round"/><rect x="80" y="160" width="16" height="20" rx="5" fill="#e0a40e"/><rect x="112" y="160" width="16" height="20" rx="5" fill="#e0a40e"/><ellipse cx="198" cy="154" rx="18" ry="24" fill="#fff6e6" stroke="#c9b48a" stroke-width="3"/><g fill="#8fd47c"><circle cx="192" cy="146" r="4"/><circle cx="204" cy="160" r="3"/></g></svg>`,
+bau:`<svg class="art" viewBox="0 0 240 190"><circle cx="120" cy="72" r="64" fill="#4cc3e0" opacity=".25"/><g stroke="#9fe0ff" stroke-width="4" stroke-linecap="round"><path d="M120 6 v14 M64 30 l10 10 M176 30 l-10 10 M44 76 h14 M182 76 h14"/></g><path d="M94 70 L106 50 H134 L146 70 L120 108Z" fill="#2f7fd9" stroke="#bfe6ff" stroke-width="4" stroke-linejoin="round"/><path d="M94 70 H146 M106 50 L114 70 L120 108 L126 70 L134 50" stroke="#bfe6ff" stroke-width="2.5" fill="none"/><path d="M58 110 H182 V170 H58Z" fill="#8a5a2b" stroke="#5b3a17" stroke-width="5"/><rect x="58" y="128" width="124" height="10" fill="#c99a3a"/><rect x="110" y="122" width="20" height="26" rx="4" fill="#f6b818" stroke="#8a5a07" stroke-width="3"/></svg>`,
+vulcao:`<svg class="art" viewBox="0 0 240 190"><g opacity=".9"><circle cx="90" cy="40" r="20" fill="#e84a8f"/><circle cx="120" cy="26" r="24" fill="#f6b818"/><circle cx="150" cy="42" r="20" fill="#8b4fc9"/><circle cx="118" cy="56" r="16" fill="#4cc3e0"/></g><path d="M30 180 L100 70 H140 L210 180Z" fill="#6b4a32" stroke="#4a3222" stroke-width="4"/><path d="M100 70 H140 L132 90 Q120 100 108 90Z" fill="#f07a1a"/><path d="M110 92 q-6 30 -20 50 M130 92 q8 24 18 40" stroke="#f07a1a" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`,
+ptero:`<svg class="art" viewBox="0 0 240 190"><path d="M120 90 Q70 40 10 70 Q60 80 100 110Z" fill="#c98a4b" stroke="#8a5a2b" stroke-width="4"/><path d="M120 90 Q170 40 230 70 Q180 80 140 110Z" fill="#c98a4b" stroke="#8a5a2b" stroke-width="4"/><ellipse cx="120" cy="104" rx="20" ry="26" fill="#e0a86a" stroke="#8a5a2b" stroke-width="4"/><path d="M110 82 Q120 50 140 56 L176 60 L138 72Z" fill="#e0a86a" stroke="#8a5a2b" stroke-width="4"/><path d="M112 60 L96 40 L118 56Z" fill="#c98a4b"/><circle cx="128" cy="62" r="4" fill="#2a1a0e"/><path d="M110 120 l-6 14 M130 120 l6 14" stroke="#8a5a2b" stroke-width="4"/></svg>`,
+estego:`<svg class="art" viewBox="0 0 240 190"><path d="M0 170 H240 V190 H0Z" fill="#6b8f3a"/><g fill="#e5432d" stroke="#9c2614" stroke-width="3"><path d="M80 100 L92 70 L104 98Z"/><path d="M102 92 L118 58 L132 92Z"/><path d="M130 94 L146 64 L156 98Z"/><path d="M152 102 L166 78 L174 108Z"/></g><path d="M186 124 Q214 120 224 104" stroke="#4fae8c" stroke-width="12" fill="none" stroke-linecap="round"/><ellipse cx="128" cy="126" rx="60" ry="34" fill="#4fae8c" stroke="#2f7d62" stroke-width="4"/><ellipse cx="62" cy="134" rx="20" ry="14" fill="#4fae8c" stroke="#2f7d62" stroke-width="4"/><circle cx="56" cy="130" r="3.5" fill="#2a1a0e"/><rect x="96" y="150" width="14" height="22" rx="5" fill="#3f9a7a"/><rect x="146" y="150" width="14" height="22" rx="5" fill="#3f9a7a"/><path d="M26 150 Q46 158 62 142" fill="none" stroke="#f6b818" stroke-width="8" stroke-linecap="round"/></svg>`
+});
+Object.assign(ITEM,{
+ bussola:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#f6b818" stroke="#fff" stroke-width="4"/><circle cx="50" cy="50" r="30" fill="#fff6d0"/><path d="M50 22 L58 50 L50 78 L42 50Z" fill="#d8352a"/><path d="M58 50 L50 78 L42 50Z" fill="#2f7fd9"/><circle cx="50" cy="50" r="4" fill="#2a1a0e"/></svg>`,
+ pegada:`<svg viewBox="0 0 100 100"><path d="M50 92 Q26 90 30 66 Q34 50 50 52 Q66 50 70 66 Q74 90 50 92Z" fill="#8a5a2b" stroke="#fff" stroke-width="3"/><path d="M34 46 L22 14 L44 40Z M50 44 L50 8 L58 42Z M66 46 L80 14 L60 40Z" fill="#8a5a2b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`,
+ folha:`<svg viewBox="0 0 100 100"><path d="M18 82 Q14 24 82 16 Q88 80 18 82Z" fill="#2f9e55" stroke="#fff" stroke-width="4"/><path d="M18 82 Q46 54 76 22" stroke="#dff5e5" stroke-width="4" fill="none"/></svg>`,
+ ovo:`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="30" ry="38" fill="#fff6e6" stroke="#c9b48a" stroke-width="4"/><g fill="#8fd47c"><circle cx="40" cy="40" r="6"/><circle cx="60" cy="58" r="5"/><circle cx="44" cy="72" r="4"/></g></svg>`,
+ diamaz:`<svg viewBox="0 0 100 100"><path d="M18 38 L34 16 H66 L82 38 L50 88Z" fill="#2f7fd9" stroke="#bfe6ff" stroke-width="4" stroke-linejoin="round"/><path d="M18 38 H82 M34 16 L42 38 L50 88 L58 38 L66 16" stroke="#bfe6ff" stroke-width="2.5" fill="none"/></svg>`,
+ brinquedos:`<svg viewBox="0 0 100 100"><rect x="12" y="44" width="36" height="36" rx="5" fill="#e5432d"/><path d="M22 70 L30 52 L38 70 M25 64 h10" stroke="#fff" stroke-width="4" fill="none"/><circle cx="68" cy="60" r="22" fill="#2f7fd9"/><path d="M46 60 h44 M68 38 v44" stroke="#fff" stroke-width="3"/></svg>`
+});
+Object.assign(LABEL,{estego:'Estegossauro',ptero:'Pterodáctilo',tricera:'Tricerátops',braquio:'Braquiossauro',trex:'Bebê T-Rex'});
+Object.assign(WHO,{trex:{name:'Bebê T-Rex',voice:'buttery'},tricera:{name:'Tricerátops',voice:'buttery'},guardiao:{name:'Guardião da Ilha',voice:'buttery'},mamae:{name:'Mamãe T-Rex',voice:'buttery'},ptero:{name:'Pterodáctilo',voice:'buttery'}});
+const DINO_RIDDLES=[
+ {q:'Qual dinossauro adora comer bananas?',ok:'estego',no:['tricera','ptero'],hint:'Ele tem placas vermelhas nas costas!'},
+ {q:'Qual dinossauro sabe voar?',ok:'ptero',no:['estego','braquio'],hint:'Ele tem asas enormes!'},
+ {q:'Qual dinossauro tem três chifres?',ok:'tricera',no:['braquio','ptero'],hint:'Contem os chifres: um, dois, três!'},
+ {q:'Qual dinossauro tem o pescoço mais comprido?',ok:'braquio',no:['tricera','estego'],hint:'Ele alcança o topo das árvores!'},
+ {q:'Qual destes é o bebê que perdeu o ovo?',ok:'trex',no:['ptero','estego'],hint:'É um pequeno Tiranossauro!'}
+];
+const CH2=[
+{id:'ceu',island:'Barco do Trovão',title:'O mapa que veio do céu',art:'garrafa',badges:['levi-think','aurora-rindo'],item:'bussola',
+ intro:[
+  L('narr','Era uma manhã ensolarada nos Sete Mares. O Capitão Levi observava o horizonte com seu telescópio dourado, e a Pirata Aurora brincava no convés.'),
+  L('narr','De repente... PLOFT! Uma garrafa antiga caiu bem no meio do navio!'),
+  L('levi','O que foi isso?!','levi-think'),
+  L('aurora','MAPAAAA! MAPAAAA!','aurora-rindo'),
+  L('narr','O mapa mostrava uma ilha cercada de vulcões, com dinossauros gigantes na praia. Lá em cima estava escrito: Ilha dos Dinossauros, onde está escondido o Diamante do Poder!'),
+  L('levi','Aurora, precisamos encontrar esse tesouro! Mas a bússola mágica só aponta o caminho quando vê algo {cor}.','levi-cheer'),
+  L('aurora','PRA AVENTURAAAA!','aurora-determinada')],
+ pre:['none','tap','count','memory'],
+ flav:{tap:{who:'levi',face:'levi-cheer',prompt:'Ajude o Levi a girar o leme! Toque na bússola {n} vezes!',item:'bussola'},
+       count:{who:'levi',face:'levi-think',q:'Quantos peixes pularam perto do navio?',item:'peixe'},
+       memory:{who:'levi',face:'levi-think',prompt:'O mapa tem um código secreto! Vejam a ordem e repitam.'}},
+ ask:'Encontre algo {COR} pela casa, {como}, para a bússola mágica apontar o caminho!',
+ win:'A bússola girou e apontou para a Ilha dos Dinossauros!',winFaces:['levi-cheer','aurora-rindo']},
+
+{id:'praia',island:'Praia dos Gigantes',title:'A Ilha dos Dinossauros',art:'braquio',bg:'island',badges:['levi-happy','aurora-rindo'],item:'pegada',
+ intro:[
+  L('levi','TERRA À VISTAAAA!','levi-cheer'),
+  L('narr','Assim que pisaram na areia... TUM! TUM! TUM! O chão começou a tremer!'),
+  L('narr','Entre as árvores apareceu um dinossauro enorme, de pescoço comprido: um Braquiossauro!'),
+  L('aurora','OLHA O DINOSSAUROOO!','aurora-rindo'),
+  L('narr','O gigante abaixou a cabeça e deu uma lambida carinhosa nos cabelos da Aurora. Ela caiu na gargalhada!'),
+  L('levi','Os dinossauros não são perigosos. Eles só protegem a ilha!','levi-happy')],
+ pre:['none','tap','count','memory'],
+ flav:{tap:{who:'aurora',face:'aurora-rindo',prompt:'Faça carinho no Braquiossauro! Dê {n} folhinhas para ele!',item:'folha'},
+       count:{who:'levi',face:'levi-think',q:'Quantas pegadas de dinossauro tem na areia?',item:'pegada'},
+       memory:{who:'narr',prompt:'Os dinossauros querem brincar! Vejam a ordem e repitam.'}},
+ midArt:'trex',
+ mid:[
+  L('narr','De repente, um pequeno dinossauro apareceu correndo, desesperado. Era um bebê Tiranossauro Rex!'),
+  L('trex','ROAAAAAR! Buá, buá!'),
+  L('levi','O que aconteceu, amiguinho?','levi-think'),
+  L('narr','O bebê T-Rex apontou para a floresta. O ovo do irmãozinho dele tinha desaparecido!'),
+  L('levi','Aurora, precisamos ajudá-lo! As pegadas do ovo só aparecem se acharmos algo {cor}!','levi-cheer')],
+ ask:'Encontre algo {COR} pela casa, {como}, para revelar as pegadas!',
+ win:'As pegadas apareceram na areia! Elas levam para a floresta!',winFaces:['levi-cheer','aurora-feliz']},
+
+{id:'floresta',island:'Floresta Perdida',title:'O segredo da floresta',art:'floresta',bg:'island',badges:['levi-think','aurora-curiosa'],item:'folha',
+ intro:[
+  L('narr','Os irmãos entraram na floresta com o bebê T-Rex. No caminho viram um Pterodáctilo carregando galhos e um Estegossauro comendo bananas.'),
+  L('narr','Mas um Tricerátops estava bloqueando a passagem!'),
+  L('tricera','Só passa quem conhece os dinossauros da ilha!')],
+ riddle:{bank:'dino',who:'tricera',right:[L('aurora','{ANS}!','aurora-rindo'),L('narr','O Tricerátops sorriu e saiu do caminho!'),L('levi','Talvez o ovo esteja perto do vulcão! As pegadas somem... precisamos de algo {cor} para vê-las!','levi-think')]},
+ ask:'Encontre algo {COR} pela casa, {como}, para seguir as pegadas até o vulcão!',
+ after:[L('narr','As pegadas levaram até uma caverna escondida. Na entrada havia uma placa: CUIDADO! CAVERNA DO DINOSSAURO DOURADO!'),L('aurora','Levi... medo...','aurora-curiosa'),L('levi','Não precisa ter medo, Aurora. Estamos juntos!','levi-happy'),L('narr','Ela sorriu, e os dois entraram na caverna de mãos dadas.')],
+ win:'As pegadas mostraram o caminho até a caverna!',winFaces:['levi-happy','aurora-feliz']},
+
+{id:'guardiao',island:'Caverna Dourada',title:'O Guardião da Ilha',art:'guardiao',bg:'cave',badges:['levi-happy','aurora-determinada'],item:'ovo',
+ intro:[
+  L('narr','No fundo da caverna havia um enorme dinossauro dourado: o Guardião da Ilha! E, ao lado dele, estava o ovo perdido.'),
+  L('guardiao','QUEM OUSA ENTRAR NA MINHA CAVERNA?'),
+  L('levi','Somos o Capitão Levi e a Pirata Aurora! Viemos buscar o ovo do nosso amigo!','levi-cheer'),
+  L('guardiao','Só entregarei o ovo se vocês responderem às minhas três perguntas!')],
+ quizzes:[
+  {who:'guardiao',q:'Primeira pergunta: quem é o capitão mais corajoso dos Sete Mares?',opts:[{k:'levi',label:'Capitão Levi',ok:1},{k:'tubaraoP',label:'Tubarão'},{k:'polvoP',label:'Polvo'}],right:[L('aurora','CAPITÃO LEVI!','aurora-rindo')],wrong:'Hmm... quem é o capitão do Barco do Trovão?'},
+  {who:'guardiao',q:'Segunda pergunta: quem é a pirata mais fofinha e destemida?',opts:[{k:'aurora',label:'Pirata Aurora',ok:1},{k:'macacoP',label:'Macaco'},{k:'ptero',label:'Pterodáctilo'}],right:[L('aurora','EUUUU!','aurora-rindo'),L('narr','O guardião começou a rir!')],wrong:'Será? Ela tem um laço cor-de-rosa e um grito poderoso!'},
+  {who:'guardiao',q:'Terceira pergunta: o que é mais poderoso que qualquer tesouro?',opts:[{k:'irmao',label:'Amor e amizade',ok:1},{k:'moedas',label:'Moedas de ouro'},{k:'diamante',label:'Diamantes'}],right:[L('levi','O amor e a amizade!','levi-happy'),L('guardiao','Vocês aprenderam o segredo da ilha! Agora me mostrem algo {cor}, e o ovo será de vocês!')],wrong:'O guardião balançou a cabeça. Existe algo mais poderoso que o ouro!'}],
+ ask:'Encontre algo {COR} pela casa, {como}, para o guardião entregar o ovo!',
+ win:'O Guardião da Ilha entregou o ovo aos irmãos!',winFaces:['levi-cheer','aurora-feliz']},
+
+{id:'diamante',island:'Baú do Poder',title:'O Diamante do Poder',art:'bau',bg:'cave',badges:['levi-think','aurora-curiosa'],item:'diamaz',
+ intro:[
+  L('narr','Antes de saírem, o guardião revelou um último segredo: atrás de uma pedra havia um baú misterioso.'),
+  L('narr','Levi abriu devagarinho... CLAAAAAC! Lá dentro estava o lendário Diamante do Poder!'),
+  L('narr','Uma pedra azul brilhante, capaz de realizar um desejo de quem tem um coração bondoso.'),
+  L('levi','Podemos pedir qualquer coisa?','levi-think'),
+  L('guardiao','Qualquer coisa!'),
+  L('aurora','Brinquedos?','aurora-curiosa')],
+ quiz:{who:'levi',face:'levi-think',q:'Qual desejo o Capitão Levi deve fazer?',
+   opts:[{k:'brinquedos',label:'Brinquedos'},{k:'moedas',label:'Moedas'},{k:'braquio',label:'Dinossauros felizes',ok:1}],
+   right:[L('levi','Não, Aurora. Quero que todos os dinossauros desta ilha sejam felizes e protegidos para sempre!','levi-happy'),L('guardiao','Que coração bondoso! Para o diamante brilhar, mostrem algo {cor}!')],
+   wrong:'Hmm... o diamante só funciona para quem pensa nos outros!'},
+ ask:'Encontre algo {COR} pela casa, {como}, para o Diamante do Poder brilhar!',
+ after:[L('narr','O diamante brilhou tão forte que iluminou toda a caverna!'),L('narr','Os dinossauros começaram a dançar, os vulcões soltaram nuvens coloridas e uma chuva de estrelas caiu sobre a ilha!')],
+ win:'O Diamante do Poder brilhou e realizou o desejo!',winFaces:['levi-cheer','aurora-rindo']}
+];
+const ENDING2=[
+ L('narr','Com o ovo salvo, Levi e Aurora voltaram para a praia. A mamãe T-Rex estava esperando!'),
+ L('narr','Quando viu o filhotinho, ela correu para abraçá-lo.'),
+ L('mamae','ROAAAAAR!'),
+ L('narr','Mas era um rugido de felicidade!'),
+ L('narr','Como agradecimento, o Levi ganhou uma pedra mágica em formato de caveira pirata para o colar, e a Aurora ganhou um pequeno dinossauro de estimação!'),
+ L('levi','Aurora, gostou da nossa aventura?','levi-happy'),
+ L('aurora','DINOSSAURO! DE NOVO!','aurora-rindo'),
+ L('narr','Os dois começaram a rir e navegaram de volta para casa, sabendo que ainda existem milhares de mistérios esperando por eles nos Sete Mares.')
+];
+const FAN_SVG=`<svg class="bigfan" viewBox="0 0 200 200" aria-label="O Ventilador Dourado girando"><circle cx="100" cy="84" r="92" fill="#f6b818" opacity=".18"/><rect x="88" y="130" width="24" height="44" rx="6" fill="#c98a07"/><ellipse cx="100" cy="180" rx="54" ry="13" fill="#c98a07"/><ellipse cx="100" cy="176" rx="54" ry="13" fill="#f6b818"/><circle cx="100" cy="84" r="72" fill="#fff6d0" stroke="#f6b818" stroke-width="8"/><g class="blades" fill="#f6b818" stroke="#c98a07" stroke-width="2"><path d="M100 84 L92 22 Q100 14 108 22Z"/><path d="M100 84 L158 62 Q164 70 158 76Z"/><path d="M100 84 L138 136 Q132 142 124 138Z"/><path d="M100 84 L62 138 Q54 136 54 128Z"/><path d="M100 84 L42 64 Q42 56 50 54Z"/></g><circle cx="100" cy="84" r="13" fill="#c98a07"/><path d="M100 76 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1Z" fill="#fff6d0"/></svg>`;
+const DIA_SVG=`<svg class="bigfan" viewBox="0 0 200 200" aria-label="O Diamante do Poder brilhando"><circle cx="100" cy="84" r="92" fill="#4cc3e0" opacity=".18"/><g class="blades" stroke="#9fe0ff" stroke-width="6" stroke-linecap="round"><path d="M100 4 v22 M100 142 v22 M20 84 h22 M158 84 h22 M44 28 l14 14 M142 126 l14 14 M156 28 l-14 14 M58 126 l-14 14"/></g><path d="M52 66 L74 36 H126 L148 66 L100 140Z" fill="#2f7fd9" stroke="#bfe6ff" stroke-width="6" stroke-linejoin="round"/><path d="M52 66 H148 M74 36 L88 66 L100 140 L112 66 L126 36" stroke="#bfe6ff" stroke-width="4" fill="none"/><circle cx="80" cy="52" r="6" fill="#fff"/></svg>`;
+
+/* ---------- catálogo de aventuras ---------- */
+const ADV={
+ vent:{n:1,short:'Ventilador Dourado',title:'A Busca pelo Ventilador Dourado dos Sete Mares',ch:CH1,ending:ENDING1,bank:RIDDLES,map:'Mapa dos Sete Mares',board:'',goFinal:'Ver o Ventilador Dourado!',evTitle:'Surpresa no mar!',art:'ship',
+  final:{title:'Os maiores piratas do mundo!',svg:FAN_SVG,caps:['Ganhou a coroa de capitão lendário','Ganhou a espada mágica de bolhas'],cert:'Guardiões do Ventilador Dourado',txt:'Capitão Levi e Pirata Aurora provaram que o maior tesouro de um pirata é ter alguém especial para dividir as aventuras.'},
+  ev:{gold:{art:'garrafa',bg:'',lines:n=>[L('narr','Olhem! Uma garrafa boiando no mar!'),L('levi',`Tem um bilhete dentro... e ${n} moedas de ouro!`,'levi-cheer'),L('aurora','OBA! MOEDAAAS!','aurora-rindo')]},
+      danger:{art:'ship',bg:'storm',lines:[L('narr','As nuvens ficaram escuras... TEMPESTADE!'),L('levi','Segurem firme! Se encontrarmos algo {cor}, a vela mágica protege o navio e ganhamos 3 moedas!','levi-think'),L('aurora','EU NÃO TENHO MEDO!','aurora-determinada')],ask:'Tempestade! Encontre algo {COR}, {como}, para proteger o navio!',win:'A tempestade passou! O Barco do Trovão está a salvo!',flee:'Desviamos da tempestade! Vamos seguir viagem.',fleeBtn:'Desviar da tempestade'},
+      quiz:{art:'peixe',bg:'',who:'narr',lines:[L('narr','Um peixe falante pulou para dentro do barco!'),L('narr','Ele disse: quem acertar meu enigma ganha 2 moedas!')]}}},
+ dino:{n:2,short:'Ilha dos Dinossauros',title:'O Mistério da Ilha dos Dinossauros',ch:CH2,ending:ENDING2,bank:DINO_RIDDLES,map:'Mapa da Ilha dos Dinossauros',board:'dino',goFinal:'Ver o Diamante do Poder!',evTitle:'Surpresa na ilha!',art:'braquio',
+  final:{title:'A volta dos grandes piratas!',svg:DIA_SVG,caps:['Ganhou a pedra mágica de caveira para o colar','Ganhou um dinossauro de estimação'],cert:'Heróis da Ilha dos Dinossauros',txt:'Capitão Levi e Pirata Aurora salvaram o ovo do bebê T-Rex e usaram o Diamante do Poder para proteger todos os dinossauros.'},
+  ev:{gold:{art:'trex',bg:'island',lines:n=>[L('narr','O bebê T-Rex cavou a areia com as patinhas...'),L('levi',`Ele achou ${n} moedas de ouro enterradas!`,'levi-cheer'),L('aurora','OBA! MOEDAAAS!','aurora-rindo')]},
+      danger:{art:'vulcao',bg:'storm',lines:[L('narr','O vulcão começou a roncar e a soltar fumaça colorida!'),L('levi','Se encontrarmos algo {cor}, o escudo mágico protege a gente e ganhamos 3 moedas!','levi-think'),L('aurora','EU NÃO TENHO MEDO!','aurora-determinada')],ask:'Vulcão! Encontre algo {COR}, {como}, para o escudo mágico!',win:'O vulcão se acalmou! Todos estão a salvo!',flee:'Corremos para longe do vulcão! Vamos seguir.',fleeBtn:'Fugir do vulcão'},
+      quiz:{art:'ptero',bg:'island',who:'ptero',lines:[L('narr','Um Pterodáctilo pousou ao lado dos irmãos!'),L('ptero','Quem acertar meu enigma ganha 2 moedas!')]}}}
+};
+
+let CH=CH1,ENDING=ENDING1,ADVID='vent';
+const setAdv=id=>{ADVID=ADV[id]?id:'vent';CH=ADV[ADVID].ch;ENDING=ADV[ADVID].ending};
+const syncAdv=()=>setAdv(S.run?.adv||'vent');
+
 /* ---------- estado ---------- */
-let S={run:null,slots:[null,null,null],active:-1,clue:'',diff:0.06,voice:true,cd:3};
+let S={run:null,slots:[null,null,null],active:-1,clue:'',diff:0.06,voice:true,cd:3,adv:'vent'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('levi-aurora')||'{}'))}catch(e){}
 if(S.leviVoice&&!S.kv)S.kv={levi:{v:S.leviVoice,p:S.leviPitch||1.5}};
 delete S.done;
@@ -517,27 +656,36 @@ if(!Array.isArray(S.slots)||S.slots.length!==3)S.slots=[null,null,null];
 if(S.run&&S.active<0&&!S.slots.some(Boolean)){S.slots[0]={name:'Aventura 1',run:S.run,runs:S.runs||0,best:S.best||0,at:Date.now()};S.active=0}
 if(S.active>=0&&S.slots[S.active])S.run=S.slots[S.active].run;else{S.active=-1;S.run=null}
 delete S.runs;delete S.best;
+if(!ADV[S.adv])S.adv='vent';
+syncAdv();
 const SL=()=>S.slots[S.active]||{runs:0,best:0};
 const H=window.claude?.hot;
 const save=()=>{const sl=S.slots[S.active];if(sl){sl.run=S.run;sl.at=Date.now()}try{localStorage.setItem('levi-aurora',JSON.stringify({...S,run:null}))}catch(e){}};
 H?.snapshot?.(()=>S);
-H?.ready?.(d=>{if(d&&Array.isArray(d.slots)){Object.assign(S,d);S.run=S.slots[S.active]?.run||null;syncHome()}});
+H?.ready?.(d=>{if(d&&Array.isArray(d.slots)){Object.assign(S,d);S.run=S.slots[S.active]?.run||null;syncAdv();syncHome()}});
 const DONE=()=>S.run?.done||[];
-const syncHome=()=>{const sl=S.slots[S.active],going=sl&&S.run&&!S.run.closed;$('cont').hidden=!going;$('cont').textContent=going?`Continuar: ${sl.name}`:'Continuar viagem';$('voiceOn').checked=S.voice!==false;$('runInfo').textContent=sl&&sl.runs?`${sl.name}: ${sl.runs} viagens · recorde de ${sl.best} moedas`:'Cada viagem tem desafios diferentes!'};
+function renderAdvs(){
+  $('advs').innerHTML=Object.entries(ADV).map(([k,a])=>`<button class="advc ${S.adv===k?'on':''}" data-adv="${k}" aria-pressed="${S.adv===k}">${ART[a.art].replace(' class="art"','')}<small>Aventura ${a.n}</small>${a.short}</button>`).join('');
+  $('advSub').textContent=ADV[S.adv].title;
+  $('advs').querySelectorAll('.advc').forEach(b=>b.onclick=()=>{sfx.tap();S.adv=b.dataset.adv;save();renderAdvs()});
+}
+const syncHome=()=>{renderAdvs();const sl=S.slots[S.active],going=sl&&S.run&&!S.run.closed;$('cont').hidden=!going;$('cont').textContent=going?`Continuar: ${sl.name}`:'Continuar viagem';$('voiceOn').checked=S.voice!==false;$('runInfo').textContent=sl&&sl.runs?`${sl.name}: ${sl.runs} viagens · recorde de ${sl.best} moedas`:'Cada viagem tem desafios diferentes!'};
 
 // garante um baú ativo e uma viagem em andamento
 function ensureRun(){
   if(S.active<0||!S.slots[S.active]){let i=S.slots.findIndex(x=>!x);if(i<0)i=0;S.slots[i]=S.slots[i]||{name:`Aventura ${i+1}`,run:null,runs:0,best:0,at:Date.now()};S.active=i;S.run=S.slots[i].run}
   if(!S.run)newRun();
+  syncAdv();
 }
 /* sorteio de uma nova viagem: cores, desafios, enigma e eventos do mar */
-function newRun(){
+function newRun(adv){
+  setAdv(adv||S.adv||'vent');
   const cols=shuffle(Object.keys(COL)),easy=S.diff<.1;
-  const run={n:(SL().runs||0)+1,coins:0,done:[],col:{},pre:{},ev:{},evCol:{},riddle:rnd(RIDDLES.length),
+  const run={n:(SL().runs||0)+1,coins:0,done:[],col:{},pre:{},ev:{},evCol:{},adv:ADVID,riddle:rnd(ADV[ADVID].bank.length),
     tapN:{},moving:Math.random()<.5,memLen:easy?3:4,countMax:easy?4:6};
   CH.forEach((c,i)=>{run.col[c.id]=cols[i];run.pre[c.id]=pick(c.pre||['none']);run.tapN[c.id]=4+rnd(easy?3:5)});
   // garante pelo menos um desafio extra na viagem
-  if(run.pre.barco==='none'&&run.pre.tubarao==='none')run.pre[pick(['barco','tubarao'])]=pick(['tap','count','memory']);
+  const flv=CH.filter(c=>c.flav).map(c=>c.id);if(flv.length&&flv.every(id=>run.pre[id]==='none'))run.pre[pick(flv)]=pick(['tap','count','memory']);
   for(let i=0;i<4;i++)if(Math.random()<.55){run.ev[i]=pick(['garrafa','tempestade','enigma']);run.evCol[i]=pick(cols.slice(5).concat(cols.slice(0,2)))}
   S.run=run;save();
 }
@@ -596,7 +744,7 @@ const setTalk=on=>{document.querySelectorAll('.speak').forEach(b=>b.classList.to
 // texto só para a voz: "Levi" com tônica no início (LÉ-vi), palavras em minúsculas
 // para não serem soletradas, e letras esticadas encurtadas ("VENTILADOOOOR" → "ventiladoor")
 const FIX={auroraa:'aurora',ventiladoor:'ventilador',chacoalhaa:'chacoalha',ouroo:'ouro'};
-const forVoice=t=>t.replace(/\bLevi\b/gi,'Lévi').replace(/([A-Za-zÀ-ÿ])\1{2,}/g,'$1$1').toLowerCase().replace(/[a-zà-ÿ]+/g,w=>FIX[w]||w);
+const forVoice=t=>t.replace(/\bLevi\b/gi,'Lévi').replace(/\bbo{3,}m\b/gi,'bum').replace(/([A-Za-zÀ-ÿ])\1{2,}/g,'$1').toLowerCase();
 const say=async(text,btn,who='narr',force)=>{
   if(!text||(!force&&S.voice===false))return;
   text=forVoice(text);
@@ -675,7 +823,7 @@ $('openSaves').onclick=()=>{sfx.tap();openSaves()};
 $('mapSaves').onclick=()=>{sfx.tap();save();openSaves()};
 $('savesBack').onclick=()=>{syncHome();show('home')};
 $('saveNow').onclick=()=>{sfx.win();save();toast(`Aventura "${SL().name||'sem nome'}" salva!`)};
-$('cont').onclick=()=>{sfx.tap();renderMap();show('map')};
+$('cont').onclick=()=>{sfx.tap();syncAdv();renderMap();show('map')};
 $('backHome').onclick=()=>{syncHome();show('home')};
 $('sMap').onclick=()=>{renderMap();show('map')};
 
@@ -689,7 +837,7 @@ let queue=[],qi=0,onDone=null,cur=0;
 const avatar=(l)=>{
   const f=l.face||(l.who==='levi'?'levi-happy':l.who==='aurora'?'aurora-feliz':'');
   if(f)return`<img class="who" src="${FACE(f)}" alt="">`;
-  const mini={narr:ITEM.ventilador,polvo:ART.polvo,banana:ART.macaco,tubarao:ART.tubarao,dragao:ART.dragao,voz:ITEM.vento}[l.who]||ITEM.ventilador;
+  const mini={narr:ADVID==='dino'?ITEM.diamaz:ITEM.ventilador,polvo:ART.polvo,banana:ART.macaco,tubarao:ART.tubarao,dragao:ART.dragao,voz:ITEM.vento,trex:ART.trex,mamae:ART.trex,tricera:ART.floresta,guardiao:ART.guardiao,ptero:ART.ptero}[l.who]||ITEM.ventilador;
   return mini.replace('<svg','<svg class="who"').replace('class="art"','');
 };
 const bubble=(l,txt)=>`<div class="line">${avatar(l)}<div class="bubble ${l.who==='narr'?'narr':''}"><small>${WHO[l.who].name}</small>${esc(txt)}</div></div>`;
@@ -721,9 +869,10 @@ function playChapter(i){
   setStage(c.art,c.bg,c.badges);show('scene');
   runLines(c.intro,()=>{
     if(c.artAfter)setStage(c.artAfter,c.bg,c.badges);
-    const toHunt=()=>chapterHunt(i);
+    const toHunt=()=>c.mid?(setStage(c.midArt||c.art,c.bg,c.badges),runLines(c.mid,()=>chapterHunt(i))):chapterHunt(i);
+    if(c.quizzes){const seq=k=>k<c.quizzes.length?runQuiz(c.quizzes[k],()=>seq(k+1)):toHunt();return seq(0)}
     if(c.quiz)return runQuiz(c.quiz,toHunt);
-    if(c.riddle)return runQuiz(riddleQuiz(S.run.riddle,'banana',true),toHunt);
+    if(c.riddle){const rd=c.riddle===true?{who:'banana',right:null}:c.riddle;return runQuiz(riddleQuiz(S.run.riddle,rd.who,rd.right||true),toHunt)}
     const p=S.run.pre[c.id];
     if(p==='tap')return runTap({...c.flav.tap,n:S.run.tapN[c.id]},()=>{coins(1);toHunt()});
     if(p==='count')return runCount(c.flav.count,()=>{coins(1);toHunt()});
@@ -734,14 +883,17 @@ function playChapter(i){
 
 /* enigma com figuras (opções sempre embaralhadas) */
 function riddleQuiz(idx,who,story){
-  const r=RIDDLES[idx];
-  const right=story?[L('aurora',LABEL[r.ok].toUpperCase()+'!','aurora-rindo'),L('narr','Todos os macacos começaram a pular: ELA ACERTOU! ELA ACERTOU!'),L('banana','Muito bem! A chave da Caverna dos Ventos está escondida em algo {cor}!')]:[];
+  const bank=ADV[ADVID].bank,r=bank[idx%bank.length];
+  const right=Array.isArray(story)?story.map(l=>({...l,text:l.text.replace('{ANS}',LABEL[r.ok].toUpperCase())})):story?[L('aurora',LABEL[r.ok].toUpperCase()+'!','aurora-rindo'),L('narr','Todos os macacos começaram a pular: ELA ACERTOU! ELA ACERTOU!'),L('banana','Muito bem! A chave da Caverna dos Ventos está escondida em algo {cor}!')]:[];
   return{who,q:r.q,opts:[{k:r.ok,label:LABEL[r.ok],ok:1},...r.no.map(k=>({k,label:LABEL[k]}))],right,wrong:'Hmm... será? '+r.hint};
 }
+const optArt=k=>k==='irmao'?`<span class="duo"><img src="${FACE('levi-happy')}" alt=""><img src="${FACE('aurora-feliz')}" alt=""></span>`
+  :k==='levi'||k==='aurora'?`<img src="${FACE(k==='levi'?'levi-cheer':'aurora-feliz')}" alt="" style="width:70px;height:70px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:3px solid var(--sand)">`
+  :ITEM[k]||(ART[k.replace(/P$/,'')]||'').replace(' class="art"','');
 function runQuiz(q,next){
-  prompt({who:q.who},q.q);
+  prompt({who:q.who,face:q.face},q.q);
   const opts=shuffle(q.opts);
-  $('sExtra').innerHTML=`<div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.k==='irmao'?`<span class="duo"><img src="${FACE('levi-happy')}" alt=""><img src="${FACE('aurora-feliz')}" alt=""></span>`:ITEM[o.k]}<span>${o.label}</span></button>`).join('')}</div>`;
+  $('sExtra').innerHTML=`<div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${optArt(o.k)}<span>${o.label}</span></button>`).join('')}</div>`;
   $('sExtra').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     const o=opts[+b.dataset.i];
     if(o.ok){b.classList.add('yes');sfx.win();hush();coins(1);setTimeout(()=>{$('sExtra').innerHTML='';q.right.length?runLines(q.right,next):next()},700)}
@@ -798,6 +950,7 @@ function runMemory(f,next){
 const POS=[[24,14],[74,27],[27,49],[72,67],[38,86]];
 function renderMap(){
   ensureRun();
+  $('mapTitle').textContent=ADV[ADVID].map;$('board').className='board '+ADV[ADVID].board;$('goFinal').textContent=ADV[ADVID].goFinal;
   const d=DONE(),nextI=CH.findIndex(c=>!d.includes(c.id));
   $('islands').innerHTML=CH.map((c,i)=>{
     const done=d.includes(c.id),next=i===nextI,lock=!done&&!next,hex=COL[S.run.col[c.id]].hex;
@@ -841,6 +994,7 @@ const heat=p=>p>=1?'PEGANDO FOGO! Capture agora!':p>.66?'Quente, quente!':p>.33?
 /* ---------- busca pela casa (capítulo ou evento) ---------- */
 let HUNT=null;
 function chapterHunt(i){
+  syncAdv();
   const c=CH[i];CUR_COL=S.run.col[c.id];
   openHunt({col:CUR_COL,item:c.item,ask:fmt(c.ask),win:fmt(c.win),faces:c.winFaces,face:c.badges[1],piece:true,
     onWin:()=>{coins(2);
@@ -860,7 +1014,7 @@ async function openHunt(h){
   show('mission');
   $('noCamImg').src=FACE(h.face||'levi-wink');
   $('noCam').hidden=false;$('noCamTxt').textContent='Preparando a luneta...';$('shoot').textContent='Abrir a luneta';
-  $('mBack').textContent=h.piece?'Voltar ao mapa':'Desviar da tempestade';
+  $('mBack').textContent=h.piece?'Voltar ao mapa':(h.fleeBtn||'Desviar');
   say(h.ask,document.querySelector('#mission .speak'));
   const live=await startCam();
   if(HUNT!==my||!$('mission').classList.contains('on')){stopCam();return}
@@ -920,7 +1074,7 @@ function finish(src,sw,sh,region){
     $('rTitle').textContent='Quase, marujo!';
     $('verdict').innerHTML=`O Capitão Levi não viu <strong>${esc(h.col)}</strong> suficiente. Chegue mais perto e deixe a cor encher a luneta!`;
     voiceTexts.result={text:`Quase! Não vi ${h.col} suficiente. Chegue mais pertinho e tente de novo!`,who:'levi'};
-    $('rNext').textContent=h.piece?'Voltar ao mapa':'Desviar da tempestade';$('rRetry').hidden=false;
+    $('rNext').textContent=h.piece?'Voltar ao mapa':(h.fleeBtn||'Desviar');$('rRetry').hidden=false;
   }
   show('result');
   say(voiceTexts.result.text,document.querySelector('#result .speak'),voiceTexts.result.who);
@@ -939,19 +1093,18 @@ function toMap(){renderMap();show('map');say(voiceTexts.map.text,document.queryS
 
 /* ---------- eventos do mar (sorteados a cada viagem) ---------- */
 function runEvent(type,col){
-  CUR_COL=col;$('sTitle').textContent='Surpresa no mar!';
+  const E=ADV[ADVID].ev;CUR_COL=col;$('sTitle').textContent=ADV[ADVID].evTitle;
   if(type==='garrafa'){
-    const n=2+rnd(3);setStage('garrafa','',['levi-happy','aurora-rindo']);show('scene');
-    runLines([L('narr','Olhem! Uma garrafa boiando no mar!'),L('levi',`Tem um bilhete dentro... e ${n} moedas de ouro!`,'levi-cheer'),L('aurora','OBA! MOEDAAAS!','aurora-rindo')],()=>{coins(n);sfx.win();toMap()});
+    const n=2+rnd(3),e=E.gold;setStage(e.art,e.bg,['levi-happy','aurora-rindo']);show('scene');
+    runLines(e.lines(n),()=>{coins(n);sfx.win();toMap()});
   }else if(type==='tempestade'){
-    setStage('ship','storm',['levi-think','aurora-determinada']);show('scene');
-    runLines([L('narr','As nuvens ficaram escuras... TEMPESTADE!'),L('levi','Segurem firme! Se encontrarmos algo {cor}, a vela mágica protege o navio e ganhamos 3 moedas!','levi-think'),L('aurora','EU NÃO TENHO MEDO!','aurora-determinada')],
-      ()=>openHunt({col,item:'vento',ask:fmt('Tempestade! Encontre algo {COR}, {como}, para proteger o navio!'),win:'A tempestade passou! O Barco do Trovão está a salvo!',faces:['levi-cheer','aurora-rindo'],face:'aurora-determinada',piece:false,
-        onWin:()=>{coins(3);toMap()},onGiveUp:()=>{say('Desviamos da tempestade! Vamos seguir viagem.',null,'levi');toMap()}}));
+    const e=E.danger;setStage(e.art,e.bg,['levi-think','aurora-determinada']);show('scene');
+    runLines(e.lines,()=>openHunt({col,item:'vento',ask:fmt(e.ask),win:e.win,faces:['levi-cheer','aurora-rindo'],face:'aurora-determinada',piece:false,fleeBtn:e.fleeBtn,
+        onWin:()=>{coins(3);toMap()},onGiveUp:()=>{say(e.flee,null,'levi');toMap()}}));
   }else{
-    setStage('peixe','',['levi-think','aurora-curiosa']);show('scene');
-    runLines([L('narr','Um peixe falante pulou para dentro do barco!'),L('narr','Ele disse: quem acertar meu enigma ganha 2 moedas!')],
-      ()=>runQuiz(riddleQuiz(pick(RIDDLES.map((_,i)=>i).filter(i=>i!==S.run.riddle)),'narr',false),()=>{coins(1);sfx.win();toMap()}));
+    const e=E.quiz;setStage(e.art,e.bg,['levi-think','aurora-curiosa']);show('scene');
+    const bank=ADV[ADVID].bank;
+    runLines(e.lines,()=>runQuiz(riddleQuiz(pick(bank.map((_,i)=>i).filter(i=>i!==S.run.riddle)),e.who,false),()=>{coins(1);sfx.win();toMap()}));
   }
 }
 
@@ -965,6 +1118,8 @@ function finalLine(){
   $('fNext').textContent=fi<ENDING.length-1?'Próximo':'Abrir o certificado';
 }
 function openFinal(){
+  syncAdv();const F=ADV[ADVID].final;
+  $('finalTitle').textContent=F.title;$('bigArt').innerHTML=F.svg;$('cap1').textContent=F.caps[0];$('cap2').textContent=F.caps[1];$('certTitle').textContent=F.cert;$('certTxt').textContent=F.txt;
   fi=0;bubbles();$('cert').hidden=true;$('fNext').hidden=false;
   const r=S.run;
   const sl=SL();if(r&&!r.closed){r.closed=true;sl.runs=Math.max(sl.runs||0,r.n);sl.best=Math.max(sl.best||0,r.coins);save()}
@@ -972,8 +1127,8 @@ function openFinal(){
   $('clue').textContent='Pista do tesouro de verdade: '+((S.clue||'').trim()||'Procurem o adulto pirata mais próximo e digam a senha secreta: "Arrr, o tesouro é nosso!"');
   show('final');sfx.fan();finalLine();
 }
-$('fNext').onclick=()=>{sfx.tap();hush();if(fi<ENDING.length-1){fi++;finalLine()}else{$('fNext').hidden=true;$('fLine').innerHTML='';$('cert').hidden=false;sfx.fan();voiceTexts.final={text:'Guardiões do Ventilador Dourado! '+$('runSum').textContent+'. '+$('clue').textContent,who:'narr'};say(voiceTexts.final.text,document.querySelector('#final .speak'));$('cert').scrollIntoView({behavior:'smooth',block:'center'})}};
-$('playAgain').onclick=()=>{sfx.tap();newRun();playChapter(0)};
+$('fNext').onclick=()=>{sfx.tap();hush();if(fi<ENDING.length-1){fi++;finalLine()}else{$('fNext').hidden=true;$('fLine').innerHTML='';$('cert').hidden=false;sfx.fan();voiceTexts.final={text:ADV[ADVID].final.cert+'! '+$('runSum').textContent+'. '+$('clue').textContent,who:'narr'};say(voiceTexts.final.text,document.querySelector('#final .speak'));$('cert').scrollIntoView({behavior:'smooth',block:'center'})}};
+$('playAgain').onclick=()=>{sfx.tap();newRun(ADVID);playChapter(0)};
 
 
 /* ---------- aventuras salvas (3 baús) ---------- */
@@ -981,24 +1136,25 @@ let toastT=null;
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),2200)}
 const when=t=>{if(!t)return'';const d=new Date(t);return`Salvo em ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
 let delAsk=-1;
-function openSaves(){renderSaves();show('saves')}
+function openSaves(){$('savesHint').textContent=`Aventura escolhida: ${ADV[S.adv].title}. Escolha um baú para jogar. O progresso também é salvo sozinho ao fim de cada capítulo.`;renderSaves();show('saves')}
 function renderSaves(){
   $('slotList').innerHTML=S.slots.map((sl,i)=>{
     if(!sl)return`<div class="slot"><h3>Baú ${i+1}: vazio</h3>
       <input id="nm${i}" maxlength="24" placeholder="Nome do pirata ou da família" aria-label="Nome da aventura no baú ${i+1}">
       <div class="row"><button class="btn" data-new="${i}">Começar aqui</button></div></div>`;
-    const r=sl.run,d=r?.done||[],fin=r?.closed,going=r&&!fin;
-    const st=!r?'Nenhuma viagem ainda':fin?`Viagem nº ${r.n} concluída · ${r.coins} moedas`:`Viagem nº ${r.n} · capítulo ${Math.min(d.length+1,5)} de 5 · ${r.coins} moedas`;
+    const r=sl.run,d=r?.done||[],fin=r?.closed,going=r&&!fin,A=ADV[r?.adv||'vent'];
+    const st=!r?'Nenhuma viagem ainda':`${A.short} · `+(fin?`viagem nº ${r.n} concluída · ${r.coins} moedas`:`viagem nº ${r.n} · capítulo ${Math.min(d.length+1,5)} de 5 · ${r.coins} moedas`);
+    const tripTxt=going&&(r.adv||'vent')===S.adv?'Recomeçar':`Jogar: ${ADV[S.adv].short}`;
     return`<div class="slot ${i===S.active?'on':''}"><h3>${esc(sl.name)}</h3>
-      <div class="mini">${CH.map(c=>`<i class="${d.includes(c.id)?'got':''}"></i>`).join('')}</div>
+      <div class="mini">${A.ch.map(c=>`<i class="${d.includes(c.id)?'got':''}"></i>`).join('')}</div>
       <div class="meta">${esc(st)}${sl.best?` · recorde ${sl.best}`:''}<br>${esc(when(sl.at))}</div>
-      <div class="row">${going?`<button class="btn" data-go="${i}">Continuar</button>`:''}<button class="btn ${going?'alt':''}" data-trip="${i}">${going?'Recomeçar viagem':'Nova viagem'}</button>
+      <div class="row">${going?`<button class="btn" data-go="${i}">Continuar</button>`:''}<button class="btn ${going?'alt':''}" data-trip="${i}">${tripTxt}</button>
       <button class="del" data-del="${i}">${delAsk===i?'Toque de novo para apagar':'Apagar'}</button></div></div>`}).join('');
   const L=$('slotList');
   L.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{const i=+b.dataset.new,name=($('nm'+i).value.trim()||`Aventura ${i+1}`).slice(0,24);
-    S.slots[i]={name,run:null,runs:0,best:0,at:Date.now()};S.active=i;sfx.tap();newRun();save();toast(`Baú ${i+1}: ${name}`);playChapter(0)});
-  L.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.active=+b.dataset.go;S.run=S.slots[S.active].run;save();sfx.tap();renderMap();show('map')});
-  L.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{S.active=+b.dataset.trip;S.run=S.slots[S.active].run;sfx.tap();newRun();save();playChapter(0)});
+    S.slots[i]={name,run:null,runs:0,best:0,at:Date.now()};S.active=i;sfx.tap();newRun(S.adv);save();toast(`Baú ${i+1}: ${name}`);playChapter(0)});
+  L.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.active=+b.dataset.go;S.run=S.slots[S.active].run;syncAdv();save();sfx.tap();renderMap();show('map')});
+  L.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{S.active=+b.dataset.trip;S.run=S.slots[S.active].run;sfx.tap();newRun(S.adv);save();playChapter(0)});
   L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del;
     if(delAsk!==i){delAsk=i;renderSaves();setTimeout(()=>{if(delAsk===i){delAsk=-1;$('saves').classList.contains('on')&&renderSaves()}},3000);return}
     delAsk=-1;S.slots[i]=null;if(S.active===i){S.active=-1;S.run=null}save();sfx.miss();renderSaves()});
@@ -1010,7 +1166,7 @@ $('bkLoad').onclick=()=>{
   try{const t=$('bkCode').value.trim().replace(/^LA1:/,'');const arr=JSON.parse(decodeURIComponent(escape(atob(t))));
     if(!Array.isArray(arr)||arr.length!==3)throw 0;
     S.slots=arr.map(x=>x&&typeof x==='object'&&typeof x.name==='string'?{name:x.name.slice(0,24),run:x.run&&typeof x.run==='object'?x.run:null,runs:+x.runs||0,best:+x.best||0,at:+x.at||Date.now()}:null);
-    S.active=S.slots.findIndex(Boolean);S.run=S.slots[S.active]?.run||null;save();renderSaves();$('bkMsg').textContent='Aventuras carregadas!';sfx.win();
+    S.active=S.slots.findIndex(Boolean);S.run=S.slots[S.active]?.run||null;syncAdv();save();renderSaves();$('bkMsg').textContent='Aventuras carregadas!';sfx.win();
   }catch(e){$('bkMsg').textContent='Código inválido. Confira se copiou tudo.'}
 };
 /* ---------- pais ---------- */
