@@ -74,6 +74,7 @@ button,input,select,textarea{font:inherit}
     <h1>Capitão Levi e a Pirata Aurora</h1>
     <p class="sub">A Busca pelo Ventilador Dourado dos Sete Mares</p>
     <div class="row"><button class="btn" id="start">Começar a aventura</button><button class="btn alt" id="cont" hidden>Continuar viagem</button></div>
+    <div class="row" style="margin-top:-6px"><button class="link" id="openSaves">Aventuras salvas</button></div>
     <p class="sub" id="runInfo" style="margin:0;color:#cfe7ea;font-size:16px;font-weight:800">Cada viagem tem desafios diferentes!</p>
     <div class="row" style="gap:22px"><label class="toggle"><input type="checkbox" id="voiceOn" checked> Narração em voz alta</label><label class="toggle"><input type="checkbox" id="musicOn" checked> Música de fundo</label></div>
     <div class="row"><button class="link" id="openParent">Área dos pais</button></div>
@@ -158,7 +159,8 @@ button,input,select,textarea{font:inherit}
     <p class="hint" id="hud" style="color:var(--gold);font-weight:900"></p>
     <p class="hint" id="mapHint"></p>
     <div class="row"><button class="btn gold" id="goFinal" hidden>Ver o Ventilador Dourado!</button></div>
-    <div class="row"><button class="link" id="backHome">Voltar à capa</button></div>
+    <div class="row"><button class="btn alt" id="saveNow">Salvar aventura</button></div>
+    <div class="row"><button class="link" id="mapSaves">Aventuras salvas</button><button class="link" id="backHome">Voltar à capa</button></div>
   </div>
 </section>
 
@@ -176,6 +178,11 @@ button,input,select,textarea{font:inherit}
 .meter{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(6,31,39,.85);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
 .meter .bar{height:16px;border-radius:99px;background:#123c47;overflow:hidden}
 .meter .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4cc3e0,var(--gold),var(--red));transition:width .2s}
+.cd{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-family:"Pirata One",serif;font-size:min(46vw,200px);color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.45),0 0 30px rgba(0,0,0,.4);z-index:3}
+.cd[hidden]{display:none}
+.cd span{animation:popIn .5s ease-out}
+.cd.flash{background:#fff;animation:fl .35s ease-out forwards}
+@keyframes fl{to{background:rgba(255,255,255,0)}}
 .noCam{padding:24px;text-align:center;color:#cfe7ea;display:flex;flex-direction:column;gap:14px;align-items:center;font-size:18px}
 .noCam img{width:110px;height:110px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:4px solid var(--sand)}
 </style>
@@ -186,6 +193,7 @@ button,input,select,textarea{font:inherit}
       <video id="video" playsinline muted hidden></video>
       <div class="ring" id="ring" hidden></div>
       <div class="meter" id="meter" hidden><b id="meterTxt">Gelado... procure!</b><div class="bar"><i id="meterBar"></i></div></div>
+      <div class="cd" id="cd" hidden></div>
       <div class="noCam" id="noCam"><img id="noCamImg" src="img/levi-wink.webp" alt=""><div id="noCamTxt">Preparando a luneta...</div></div>
     </div>
     <input type="file" id="photo" accept="image/*" capture="environment" hidden>
@@ -258,6 +266,41 @@ button,input,select,textarea{font:inherit}
   </div>
 </section>
 
+<!-- ============ AVENTURAS SALVAS ============ -->
+<style>
+#saves{background:var(--sea)}
+.slot{background:var(--paper);color:var(--ink);border-radius:22px;padding:16px;box-shadow:0 5px 0 #b99a63;display:flex;flex-direction:column;gap:10px}
+.slot.on{box-shadow:0 0 0 4px var(--gold),0 5px 0 #b99a63}
+.slot h3{margin:0;font-family:"Pirata One",serif;font-weight:400;font-size:30px;line-height:1.05;color:var(--sea)}
+.slot .meta{font-size:15px;color:#6b5a3e;font-weight:800}
+.slot .mini{display:flex;gap:6px}.slot .mini i{width:26px;height:26px;border-radius:6px;background:#e9dcc0;border:2px dashed #c9b48a}.slot .mini i.got{background:var(--gold);border:2px solid #a87806}
+.slot input{min-height:52px;font-size:17px;padding:10px 16px;border-radius:16px;border:3px solid #b99a63;background:#fff;color:var(--ink);font-weight:800;width:100%}
+.slot .row{justify-content:flex-start}
+.slot .btn{min-height:50px;font-size:17px;padding:0 20px}
+.slot .del{background:none;border:0;color:#9c2614;font-weight:900;text-decoration:underline;min-height:44px;cursor:pointer;margin-left:auto}
+.backup{background:#123f4b;border-radius:18px;padding:12px 16px;color:#eaf6f8}
+.backup summary{cursor:pointer;font-weight:900;min-height:32px}
+.backup textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid #2a7787;padding:10px;font:600 14px/1.4 ui-monospace,monospace;background:#0b2d37;color:#eaf6f8;margin:8px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:var(--gold);color:var(--ink);font-weight:900;padding:12px 22px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .3s;z-index:9}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+<section id="saves" class="screen">
+  <div class="wrap">
+    <div class="head"><h2>Aventuras salvas</h2></div>
+    <p class="hint" style="text-align:left">Escolha um baú para guardar a aventura. O progresso também é salvo sozinho ao fim de cada capítulo.</p>
+    <div id="slotList" style="display:flex;flex-direction:column;gap:14px"></div>
+    <details class="backup">
+      <summary>Código de backup (para trocar de celular)</summary>
+      <p style="margin:6px 0 0;font-size:15px">Gere o código e guarde num lugar seguro, como uma mensagem para você mesmo. Para recuperar, cole o código e toque em Carregar.</p>
+      <textarea id="bkCode" aria-label="Código de backup" placeholder="O código aparece aqui"></textarea>
+      <div class="row" style="justify-content:flex-start"><button class="btn alt" id="bkMake" type="button">Gerar código</button><button class="btn alt" id="bkCopy" type="button">Copiar</button><button class="btn alt" id="bkLoad" type="button">Carregar</button></div>
+      <p id="bkMsg" style="margin:8px 0 0;font-size:15px;color:var(--gold)"></p>
+    </details>
+    <div class="row"><button class="link" id="savesBack">Voltar à capa</button></div>
+  </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
 <!-- ============ PAIS ============ -->
 <style>
 #parent{background:var(--paper);color:var(--ink)}
@@ -292,6 +335,8 @@ button,input,select,textarea{font:inherit}
       <div class="field"><label for="clueIn">Pista do tesouro de verdade</label><textarea id="clueIn" maxlength="200" placeholder="Ex.: Olhe atrás da cortina da sala!"></textarea></div>
       <div class="field"><label for="diff">Dificuldade da busca por cores</label>
         <select id="diff"><option value="0.06">Bem fácil (2 a 4 anos)</option><option value="0.12">Normal (5 a 7 anos)</option><option value="0.22">Desafio (8+ anos)</option></select></div>
+      <div class="field"><label for="cdSel">Contagem regressiva antes da foto</label>
+        <select id="cdSel"><option value="0">Desligada</option><option value="3">3 segundos</option><option value="5">5 segundos</option><option value="10">10 segundos</option></select></div>
       <div class="tips" id="voiceBox">
         <h3>Vozes das crianças</h3>
         <p style="margin:0 0 6px">Levi usa uma voz masculina e Aurora uma feminina, as duas mais agudas para soarem como crianças. Toque em "Ouvir" para comparar antes de salvar.</p>
@@ -306,7 +351,7 @@ button,input,select,textarea{font:inherit}
           <li>As fotos ficam só no aparelho e não são enviadas.</li>
         </ul>
       </div>
-      <div class="row"><button class="btn" id="saveParent">Salvar e voltar</button><button class="btn alt" id="resetAll">Zerar progresso</button></div>
+      <div class="row"><button class="btn" id="saveParent">Salvar e voltar</button><button class="btn alt" id="resetAll">Apagar todas as aventuras</button></div>
     </div>
     <div class="row"><button class="link" id="parentBack" style="color:var(--sea)">Voltar</button></div>
   </div>
@@ -463,21 +508,32 @@ const ENDING=[
 ];
 
 /* ---------- estado ---------- */
-let S={run:null,runs:0,best:0,clue:'',diff:0.06,voice:true};
+let S={run:null,slots:[null,null,null],active:-1,clue:'',diff:0.06,voice:true,cd:3};
 try{Object.assign(S,JSON.parse(localStorage.getItem('levi-aurora')||'{}'))}catch(e){}
 if(S.leviVoice&&!S.kv)S.kv={levi:{v:S.leviVoice,p:S.leviPitch||1.5}};
 delete S.done;
+// migra o progresso antigo (uma aventura só) para o primeiro baú
+if(!Array.isArray(S.slots)||S.slots.length!==3)S.slots=[null,null,null];
+if(S.run&&S.active<0&&!S.slots.some(Boolean)){S.slots[0]={name:'Aventura 1',run:S.run,runs:S.runs||0,best:S.best||0,at:Date.now()};S.active=0}
+if(S.active>=0&&S.slots[S.active])S.run=S.slots[S.active].run;else{S.active=-1;S.run=null}
+delete S.runs;delete S.best;
+const SL=()=>S.slots[S.active]||{runs:0,best:0};
 const H=window.claude?.hot;
-const save=()=>{try{localStorage.setItem('levi-aurora',JSON.stringify(S))}catch(e){}};
+const save=()=>{const sl=S.slots[S.active];if(sl){sl.run=S.run;sl.at=Date.now()}try{localStorage.setItem('levi-aurora',JSON.stringify({...S,run:null}))}catch(e){}};
 H?.snapshot?.(()=>S);
-H?.ready?.(d=>{if(d&&'run' in d){Object.assign(S,d);syncHome()}});
+H?.ready?.(d=>{if(d&&Array.isArray(d.slots)){Object.assign(S,d);S.run=S.slots[S.active]?.run||null;syncHome()}});
 const DONE=()=>S.run?.done||[];
-const syncHome=()=>{const going=S.run&&DONE().length<CH.length&&DONE().length>0;$('cont').hidden=!going;$('start').textContent=going?'Nova viagem':'Começar a aventura';$('voiceOn').checked=S.voice!==false;$('runInfo').textContent=S.runs?`Viagens feitas: ${S.runs} · Recorde: ${S.best} moedas`:'Cada viagem tem desafios diferentes!'};
+const syncHome=()=>{const sl=S.slots[S.active],going=sl&&S.run&&!S.run.closed;$('cont').hidden=!going;$('cont').textContent=going?`Continuar: ${sl.name}`:'Continuar viagem';$('voiceOn').checked=S.voice!==false;$('runInfo').textContent=sl&&sl.runs?`${sl.name}: ${sl.runs} viagens · recorde de ${sl.best} moedas`:'Cada viagem tem desafios diferentes!'};
 
+// garante um baú ativo e uma viagem em andamento
+function ensureRun(){
+  if(S.active<0||!S.slots[S.active]){let i=S.slots.findIndex(x=>!x);if(i<0)i=0;S.slots[i]=S.slots[i]||{name:`Aventura ${i+1}`,run:null,runs:0,best:0,at:Date.now()};S.active=i;S.run=S.slots[i].run}
+  if(!S.run)newRun();
+}
 /* sorteio de uma nova viagem: cores, desafios, enigma e eventos do mar */
 function newRun(){
   const cols=shuffle(Object.keys(COL)),easy=S.diff<.1;
-  const run={n:(S.runs||0)+1,coins:0,done:[],col:{},pre:{},ev:{},evCol:{},riddle:rnd(RIDDLES.length),
+  const run={n:(SL().runs||0)+1,coins:0,done:[],col:{},pre:{},ev:{},evCol:{},riddle:rnd(RIDDLES.length),
     tapN:{},moving:Math.random()<.5,memLen:easy?3:4,countMax:easy?4:6};
   CH.forEach((c,i)=>{run.col[c.id]=cols[i];run.pre[c.id]=pick(c.pre||['none']);run.tapN[c.id]=4+rnd(easy?3:5)});
   // garante pelo menos um desafio extra na viagem
@@ -614,7 +670,11 @@ const show=id=>{hush();document.querySelectorAll('.screen').forEach(s=>s.classLi
 $('voiceOn').onchange=e=>{S.voice=e.target.checked;save()};
 $('musicOn').checked=wantMusic();
 $('musicOn').onchange=e=>{S.music=e.target.checked;save();S.music?music.start():music.stop()};
-$('start').onclick=()=>{sfx.tap();newRun();playChapter(0)};
+$('start').onclick=()=>{sfx.tap();openSaves()};
+$('openSaves').onclick=()=>{sfx.tap();openSaves()};
+$('mapSaves').onclick=()=>{sfx.tap();save();openSaves()};
+$('savesBack').onclick=()=>{syncHome();show('home')};
+$('saveNow').onclick=()=>{sfx.win();save();toast(`Aventura "${SL().name||'sem nome'}" salva!`)};
 $('cont').onclick=()=>{sfx.tap();renderMap();show('map')};
 $('backHome').onclick=()=>{syncHome();show('home')};
 $('sMap').onclick=()=>{renderMap();show('map')};
@@ -655,7 +715,7 @@ function prompt(l,text){
 }
 
 function playChapter(i){
-  if(!S.run)newRun();
+  ensureRun();
   cur=i;const c=CH[i];CUR_COL=S.run.col[c.id];
   $('sTitle').textContent=`Capítulo ${i+1}: ${c.title}`;
   setStage(c.art,c.bg,c.badges);show('scene');
@@ -737,7 +797,7 @@ function runMemory(f,next){
 /* ---------- mapa ---------- */
 const POS=[[24,14],[74,27],[27,49],[72,67],[38,86]];
 function renderMap(){
-  if(!S.run)newRun();
+  ensureRun();
   const d=DONE(),nextI=CH.findIndex(c=>!d.includes(c.id));
   $('islands').innerHTML=CH.map((c,i)=>{
     const done=d.includes(c.id),next=i===nextI,lock=!done&&!next,hex=COL[S.run.col[c.id]].hex;
@@ -775,7 +835,7 @@ async function startCam(){
     const v=$('video');v.srcObject=stream;await v.play();camOK=true;return true;
   }catch(e){camOK=false;return false}
 }
-function stopCam(){clearInterval(loopT);loopT=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function stopCam(){typeof cdStop==='function'&&cdT&&cdStop();clearInterval(loopT);loopT=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 const heat=p=>p>=1?'PEGANDO FOGO! Capture agora!':p>.66?'Quente, quente!':p>.33?'Morno... chegue mais perto':'Gelado... procure!';
 
 /* ---------- busca pela casa (capítulo ou evento) ---------- */
@@ -814,7 +874,21 @@ async function openHunt(h){
   }
 }
 $('mBack').onclick=()=>{stopCam();const h=HUNT;h&&h.onGiveUp?h.onGiveUp():(renderMap(),show('map'))};
-$('shoot').onclick=()=>{sfx.tap();if(stream&&camOK){const v=$('video');if(v.videoWidth)finish(v,v.videoWidth,v.videoHeight,.62)}else $('photo').click()};
+let cdT=null;
+const cdStop=()=>{clearTimeout(cdT);cdT=null;$('cd').hidden=true;$('cd').className='cd';$('shoot').textContent='Capturar!'};
+$('shoot').onclick=()=>{
+  sfx.tap();
+  if(!(stream&&camOK))return $('photo').click();
+  if(cdT){cdStop();return}                       // tocar de novo cancela
+  const snap=()=>{const v=$('video');if(!v.videoWidth)return cdStop();$('cd').innerHTML='';$('cd').className='cd flash';tone(1800,0,.05,'square',.12);tone(900,.05,.08,'square',.1);
+    setTimeout(()=>{cdStop();finish(v,v.videoWidth,v.videoHeight,.62)},120)};
+  let n=+(S.cd??3);if(!n)return snap();
+  $('shoot').textContent='Cancelar';$('cd').hidden=false;
+  const tick=()=>{if(!$('mission').classList.contains('on'))return cdStop();
+    if(n===0){cdT=null;return snap()}
+    $('cd').innerHTML=`<span>${n}</span>`;tone(n<=1?880:660,0,.12,'triangle',.2);n--;cdT=setTimeout(tick,1000)};
+  tick();
+};
 $('photo').onchange=e=>{
   const f=e.target.files?.[0];e.target.value='';if(!f)return;
   const img=new Image();img.onload=()=>{finish(img,img.naturalWidth,img.naturalHeight,.8);URL.revokeObjectURL(img.src)};img.onerror=()=>{$('noCamTxt').textContent='Não consegui abrir essa foto. Tente de novo!'};img.src=URL.createObjectURL(f);
@@ -893,24 +967,62 @@ function finalLine(){
 function openFinal(){
   fi=0;bubbles();$('cert').hidden=true;$('fNext').hidden=false;
   const r=S.run;
-  if(r&&!r.closed){r.closed=true;S.runs=Math.max(S.runs||0,r.n);S.best=Math.max(S.best||0,r.coins);save()}
-  $('runSum').textContent=r?`Viagem nº ${r.n} · ${r.coins} moedas de ouro${r.coins>=S.best?' · Novo recorde!':` · Recorde: ${S.best}`}`:'';
+  const sl=SL();if(r&&!r.closed){r.closed=true;sl.runs=Math.max(sl.runs||0,r.n);sl.best=Math.max(sl.best||0,r.coins);save()}
+  $('runSum').textContent=r?`Viagem nº ${r.n} · ${r.coins} moedas de ouro${r.coins>=sl.best?' · Novo recorde!':` · Recorde: ${sl.best}`}`:'';
   $('clue').textContent='Pista do tesouro de verdade: '+((S.clue||'').trim()||'Procurem o adulto pirata mais próximo e digam a senha secreta: "Arrr, o tesouro é nosso!"');
   show('final');sfx.fan();finalLine();
 }
 $('fNext').onclick=()=>{sfx.tap();hush();if(fi<ENDING.length-1){fi++;finalLine()}else{$('fNext').hidden=true;$('fLine').innerHTML='';$('cert').hidden=false;sfx.fan();voiceTexts.final={text:'Guardiões do Ventilador Dourado! '+$('runSum').textContent+'. '+$('clue').textContent,who:'narr'};say(voiceTexts.final.text,document.querySelector('#final .speak'));$('cert').scrollIntoView({behavior:'smooth',block:'center'})}};
 $('playAgain').onclick=()=>{sfx.tap();newRun();playChapter(0)};
 
+
+/* ---------- aventuras salvas (3 baús) ---------- */
+let toastT=null;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),2200)}
+const when=t=>{if(!t)return'';const d=new Date(t);return`Salvo em ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`};
+let delAsk=-1;
+function openSaves(){renderSaves();show('saves')}
+function renderSaves(){
+  $('slotList').innerHTML=S.slots.map((sl,i)=>{
+    if(!sl)return`<div class="slot"><h3>Baú ${i+1}: vazio</h3>
+      <input id="nm${i}" maxlength="24" placeholder="Nome do pirata ou da família" aria-label="Nome da aventura no baú ${i+1}">
+      <div class="row"><button class="btn" data-new="${i}">Começar aqui</button></div></div>`;
+    const r=sl.run,d=r?.done||[],fin=r?.closed,going=r&&!fin;
+    const st=!r?'Nenhuma viagem ainda':fin?`Viagem nº ${r.n} concluída · ${r.coins} moedas`:`Viagem nº ${r.n} · capítulo ${Math.min(d.length+1,5)} de 5 · ${r.coins} moedas`;
+    return`<div class="slot ${i===S.active?'on':''}"><h3>${esc(sl.name)}</h3>
+      <div class="mini">${CH.map(c=>`<i class="${d.includes(c.id)?'got':''}"></i>`).join('')}</div>
+      <div class="meta">${esc(st)}${sl.best?` · recorde ${sl.best}`:''}<br>${esc(when(sl.at))}</div>
+      <div class="row">${going?`<button class="btn" data-go="${i}">Continuar</button>`:''}<button class="btn ${going?'alt':''}" data-trip="${i}">${going?'Recomeçar viagem':'Nova viagem'}</button>
+      <button class="del" data-del="${i}">${delAsk===i?'Toque de novo para apagar':'Apagar'}</button></div></div>`}).join('');
+  const L=$('slotList');
+  L.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{const i=+b.dataset.new,name=($('nm'+i).value.trim()||`Aventura ${i+1}`).slice(0,24);
+    S.slots[i]={name,run:null,runs:0,best:0,at:Date.now()};S.active=i;sfx.tap();newRun();save();toast(`Baú ${i+1}: ${name}`);playChapter(0)});
+  L.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.active=+b.dataset.go;S.run=S.slots[S.active].run;save();sfx.tap();renderMap();show('map')});
+  L.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{S.active=+b.dataset.trip;S.run=S.slots[S.active].run;sfx.tap();newRun();save();playChapter(0)});
+  L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del;
+    if(delAsk!==i){delAsk=i;renderSaves();setTimeout(()=>{if(delAsk===i){delAsk=-1;$('saves').classList.contains('on')&&renderSaves()}},3000);return}
+    delAsk=-1;S.slots[i]=null;if(S.active===i){S.active=-1;S.run=null}save();sfx.miss();renderSaves()});
+}
+// código de backup: o JSON dos baús em base64
+$('bkMake').onclick=()=>{save();try{$('bkCode').value='LA1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S.slots))));$('bkMsg').textContent='Código gerado. Copie e guarde.'}catch(e){$('bkMsg').textContent='Não consegui gerar o código.'}};
+$('bkCopy').onclick=async()=>{if(!$('bkCode').value)$('bkMake').click();try{await navigator.clipboard.writeText($('bkCode').value);$('bkMsg').textContent='Código copiado!'}catch(e){$('bkCode').select();$('bkMsg').textContent='Selecione o texto e copie manualmente.'}};
+$('bkLoad').onclick=()=>{
+  try{const t=$('bkCode').value.trim().replace(/^LA1:/,'');const arr=JSON.parse(decodeURIComponent(escape(atob(t))));
+    if(!Array.isArray(arr)||arr.length!==3)throw 0;
+    S.slots=arr.map(x=>x&&typeof x==='object'&&typeof x.name==='string'?{name:x.name.slice(0,24),run:x.run&&typeof x.run==='object'?x.run:null,runs:+x.runs||0,best:+x.best||0,at:+x.at||Date.now()}:null);
+    S.active=S.slots.findIndex(Boolean);S.run=S.slots[S.active]?.run||null;save();renderSaves();$('bkMsg').textContent='Aventuras carregadas!';sfx.win();
+  }catch(e){$('bkMsg').textContent='Código inválido. Confira se copiou tudo.'}
+};
 /* ---------- pais ---------- */
 $('openParent').onclick=()=>{$('gateBox').hidden=false;$('parentBox').hidden=true;show('parent')};
 $('parentBack').onclick=()=>{syncHome();show('home')};
 let holdT=null,holdStart=0;
 const holdEnd=()=>{cancelAnimationFrame(holdT);$('holdBar').style.width='0'};
-$('holdBtn').addEventListener('pointerdown',e=>{e.preventDefault();holdStart=performance.now();const step=()=>{const p=(performance.now()-holdStart)/2000;$('holdBar').style.width=Math.min(100,p*100)+'%';if(p>=1){holdEnd();$('gateBox').hidden=true;$('parentBox').hidden=false;$('clueIn').value=S.clue||'';$('diff').value=String(S.diff);if($('diff').selectedIndex<0)$('diff').value='0.06';fillVoiceSelect();return}holdT=requestAnimationFrame(step)};holdT=requestAnimationFrame(step)});
+$('holdBtn').addEventListener('pointerdown',e=>{e.preventDefault();holdStart=performance.now();const step=()=>{const p=(performance.now()-holdStart)/2000;$('holdBar').style.width=Math.min(100,p*100)+'%';if(p>=1){holdEnd();$('gateBox').hidden=true;$('parentBox').hidden=false;$('clueIn').value=S.clue||'';$('diff').value=String(S.diff);if($('diff').selectedIndex<0)$('diff').value='0.06';$('cdSel').value=String(S.cd??3);if($('cdSel').selectedIndex<0)$('cdSel').value='3';fillVoiceSelect();return}holdT=requestAnimationFrame(step)};holdT=requestAnimationFrame(step)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('holdBtn').addEventListener(ev,holdEnd));
 $('holdBtn').addEventListener('contextmenu',e=>e.preventDefault());
-$('saveParent').onclick=()=>{S.kv=readKidVoices();S.clue=$('clueIn').value.trim().slice(0,200);S.diff=parseFloat($('diff').value)||.06;save();sfx.tap();syncHome();show('home')};
-$('resetAll').onclick=()=>{S.run=null;S.runs=0;S.best=0;save();$('resetAll').textContent='Progresso zerado';setTimeout(()=>$('resetAll').textContent='Zerar progresso',1800)};
+$('saveParent').onclick=()=>{S.kv=readKidVoices();S.clue=$('clueIn').value.trim().slice(0,200);S.diff=parseFloat($('diff').value)||.06;S.cd=+$('cdSel').value;save();sfx.tap();syncHome();show('home')};
+let delAll=0;$('resetAll').onclick=()=>{if(!delAll){delAll=1;$('resetAll').textContent='Toque de novo para apagar tudo';setTimeout(()=>{delAll=0;$('resetAll').textContent='Apagar todas as aventuras'},3000);return}delAll=0;S.slots=[null,null,null];S.active=-1;S.run=null;save();$('resetAll').textContent='Aventuras apagadas';setTimeout(()=>$('resetAll').textContent='Apagar todas as aventuras',1800)};
 syncHome();
 }
 </script>

@@ -41,6 +41,16 @@ Na capa, toque em **Área dos pais** e segure o botão por 2 segundos. Lá você
 
 Espalhe pela casa objetos de várias cores: vermelho, laranja, amarelo, verde, azul, roxo, rosa e marrom.
 
+## Salvar o progresso
+
+- Na capa, toque em **Aventuras salvas**. São 3 baús, cada um com um nome (por exemplo, um para cada criança).
+- O progresso é salvo sozinho ao fim de cada capítulo. No mapa, o botão **Salvar aventura** salva na hora.
+- Para trocar de celular, use **Código de backup**: gere o código no celular antigo e carregue no novo.
+
+## Contagem regressiva
+
+Na luneta ao vivo, **Capturar!** faz uma contagem (3, 2, 1) antes de tirar a foto, para dar tempo de mirar. Na Área dos pais dá para escolher 3, 5 ou 10 segundos, ou desligar. Tocar em **Cancelar** interrompe a contagem.
+
 ## Privacidade
 
 O site fica **público**: qualquer pessoa com o link consegue ver as fotos das crianças. O jogo já pede aos buscadores para não indexar a página, mas isso não impede o acesso de quem tem o endereço. Recomendações:
@@ -53,7 +63,7 @@ As fotos tiradas durante o jogo **não saem do celular**. A análise de cores ac
 ## Atualizar o jogo depois
 
 1. Envie os arquivos novos pelo mesmo caminho (**Add file → Upload files**) e confirme.
-2. No arquivo `sw.js`, troque `levi-aurora-v1` por `levi-aurora-v2` (e assim por diante). Sem isso, o celular continua usando a versão antiga guardada.
+2. No arquivo `sw.js`, troque o número da versão (`levi-aurora-v2` → `levi-aurora-v3`) (e assim por diante). Sem isso, o celular continua usando a versão antiga guardada.
 
 ## Arquivos
 
